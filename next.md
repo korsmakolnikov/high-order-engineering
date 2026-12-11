@@ -7,6 +7,11 @@ Delete this file once everything here is done, if the user agrees.
 
 State as of 2026-11-25, branch `docs/beck-presentation`.
 
+Since 2026-12-08 the talk follows a new outline, `menabo.md` (30 minutes, no
+code yet): `slides.md` is derived from it by hand. What follows is about the
+earlier deck (minime, beck and the benchmarks); its figures are the material
+of part 3, still to be written.
+
 ## Done: tokens and time, as percentages of minime's
 
 The slides give beck's **tokens and agents' minutes** as percentages of
@@ -63,28 +68,23 @@ ha funzionato: i DSL" (they follow the double loop learning slide now).
 
 ## The build
 
-Needs `pandoc` (3.11 was used) and `python3` (standard library only). An
+Needs `pandoc` (3.11 was used), `python3` (standard library only) and
+`rsvg-convert` (librsvg), for the diagrams. An
 office suite is needed only to look: `make install-onlyoffice` or
-`make install-libreoffice`, then `make open`.
+`make install-libreoffice`, then `make open`. The look needs two fonts under
+the SIL Open Font License, Orbitron and Share Tech Mono: `make install-fonts`
+(the machine that presents needs them too).
 
-* `make` builds `build/beck.pptx` (ignored by git); `make check` also verifies
-  layouts, titles, notes, footers, code and text that fits its box.
-* `template.pptx`: the original; never edit it. `adapt_template.py` turns it
-  into `build/reference.pptx`, and stops if the template is not the expected
-  one.
-* `slides.lua`: the `::: footer` line and the 18 pt code blocks (64 columns, at
-  most about 20 lines).
-* `check_deck.py`: the fit is an estimate from average glyph widths, without
-  fonts. Claude has never seen the slides rendered by an office suite, only an
-  approximate drawing of some of them.
-
-Pitfalls already met:
-
-* a `::: footer` after `:::: {.columns}` makes pandoc split the slide: use it
-  only on single-column slides;
-* a column with text followed by a table or an image needs the Comparison
-  layout, which the template lacks: the build stops on purpose;
-* content titles are 50 pt, at most about 43 characters on one line;
-* use "double loop learning", never "double loop" alone; mention Copilot CLI
-  without any reference to the user's job.
-* CI does not run these checks (it has no pandoc).
+* `menabo.md` is the source: `derive.py` turns it into `slides.md` (never
+  edit `slides.md` by hand). A slide's `**Foto**` puts a picture of
+  `images/` beside its lines; `**Schema**` adds a slide with a diagram of
+  `diagrams.py`; `**Esempio**` adds a slide with its fenced block drawn as a
+  listing. The title's `**Autori**`, one point each, go on the cover.
+  The diagrams share one code: cyan is deterministic code, magenta
+  an LLM, white a person.
+* `make` builds `build/beck.pptx` (ignored by git). `make_reference.py` draws
+  the look on pandoc's default reference: an 80s neon grid, all vector shapes,
+  no image. No still of any film goes into this repository: it is public.
+* `make check` verifies the layouts, the titles, the notes and the text that
+  fits its box (an estimate from each font's average glyph width).
+* A content title holds about 29 characters per line, on two lines.

@@ -1,542 +1,527 @@
 ---
-title: "beck: un orchestratore deterministico per sviluppare con gli agenti"
-author: "Federico Caprari (github.com/korsmakolnikov)"
-date: "24 novembre 2026"
+title: "High order engineering"
+author:
+  - "Federico Caprari (github.com/korsmakolnikov)"
+  - "Filippo Minutella"
+date: "dicembre 2026"
 lang: it-IT
 ---
 
-# minime
+# Come ti odio, AI
 
-## L'architettura di minime
+## Storia di una fotografia
 
-:::: {.columns}
-::: {.column width="50%"}
-**Il flusso**
-
-- kent orchestra e inoltra le domande
-- hughes scrive il dominio
-- ford l'architettura e le interfacce
-- unclebob i componenti, in TDD
-- martin misura e rifattorizza
-:::
-::: {.column width="50%"}
-**Intorno**
-
-- joshua controlla ogni turno
-- argyris corregge gli agenti
-- simon documenta l'architettura
-- marvin scrive AGENTS.md
-- linus custodisce i commit
-:::
-::::
+- Come faceva Eugene Smith? 
+- Sul web una pletora di informazioni sbagliate e io lo chiedo all'AI
+- Così ti supero un bias
 
 ::: notes
-minime è un workflow architecture-first fatto solo di agenti. kent è il thread
-principale: inquadra il lavoro, scrive la shopping list, lancia gli altri e
-riporta all'utente le loro domande, alla lettera. Prima il dominio (hughes),
-poi l'architettura (ford), poi un componente alla volta, dall'interno verso
-l'esterno (unclebob), e il refactor di ogni unità (martin); l'utente rivede il
-commit di ogni unità. joshua e simon girano in background; argyris gira in una
-sessione sua. I nomi: Kent Beck (TDD), John Hughes (QuickCheck), Neal Ford
-(fitness function), Robert C. Martin (le tre leggi del TDD), Martin Fowler
-(Refactoring), Chris Argyris (double loop learning), Simon Brown (C4), Marvin Minsky,
-Linus Torvalds, e Joshua, il WOPR di WarGames.
+- Sono un fotografo: solo analogico e, per scelta, solo bianco e nero.
+- Quest'anno è nato mio figlio. Durante la gravidanza capisco di avere un
+  problema: la pellicola rende poco quando la luce manca davvero.
+- Come avere foto "vere", materiche, nella luce fioca dell'ospedale?
+- Come fotografare mio figlio che dorme nel suo primo giorno di vita?
+- Come faceva W. Eugene Smith a fotografare con pochissima luce, senza luce
+  artificiale?
+- Decido di chiedere all'AI: comincia una delle collaborazioni più grandi della
+  mia vita.
+- Abbiamo discusso l'attrezzatura, la formulazione chimica degli sviluppi, la
+  scelta delle pellicole: per tutta la mia fotografia.
+- Non mi ha solo aiutato con le foto di mio figlio.
 :::
 
-## Perché ha funzionato: i DSL
+## L'AI vs internet: 1 a 0
 
-- hughes e ford, agnostici rispetto al codice, costruiscono i DSL
-- Domain spec (hughes): entità, operazioni, invarianti, proprietà
-- ADL (ford): sistema, domini, componenti, asserzioni
-- Ogni regola della spec ha un id, e i test lo citano
-- I DSL sono l'input strutturato degli altri agenti
+- L'ordine di chi impara
+- Ma sceglie lei cosa includere
 
 ::: notes
-DSL: domain-specific language. Struttura: file di testo con una sintassi fissa.
-La domain spec è YAML, validato da `spec-check`; l'ADL è lo pseudo-codice di
-Richards e Ford.
-
-Contenuto: la domain spec dice che cos'è il dominio e che cosa deve garantire,
-senza nominare componenti; l'ADL dice com'è fatto il sistema e quali dipendenze
-sono vietate. Una components map lega ogni id della spec al componente che lo
-realizza.
-
-hughes non legge codice: parte dalla shopping list e dalle risposte
-dell'utente. ford si ferma alle interfacce e non scrive logica. Ragionano sul
-problema, non sull'implementazione, e il loro contesto non si sporca con test,
-log e tentativi falliti. Gli altri agenti non ricevono prosa: unclebob ricava
-i test dalla spec, e l'ADL diventa fitness function.
+- L'AI è un nuovo veicolo di diffusione della conoscenza.
+- Batte internet 1 a 0: le informazioni arrivano nell'ordine in cui vanno
+  consumate, non in quello deciso da chi le pubblica.
+- Così i tempi di ricerca si azzerano, al netto della raccolta delle
+  informazioni.
+- Il limite: raccoglierle tutte. Quando cerca per te, decide lei cosa
+  includere.
 :::
 
-## Perché ha funzionato: il workflow TDD
+## Elogio dell'ozio
 
-- Le tre leggi di unclebob limitano la libertà dell'agente
-- Ogni test lega l'output dell'agente all'intenzione
-- L'intenzione è nei DSL: le invarianti, la struttura
-- Passi precisi dove inserire controlli, in un contesto limitato
-- Per esempio, la verifica della time complexity
+:::::: columns
+::: column
+- 9 donne incinte non fanno un figlio in un mese
+- Uncle Bob e l'ingiusta spartizione della ricchezza e del lavoro di Russell
+- Efficienza
+- Efficacia
+:::
+::: column
+![](images/russell-1954.jpg)
+:::
+::::::
 
 ::: notes
-Le tre leggi: niente codice di produzione se non per far passare un test che
-fallisce; niente test più grande di quanto basta a fallire; niente codice di
-produzione oltre quello che fa passare il test. L'agente non può allargarsi:
-validazioni, default e gestione degli errori che nessun test chiede sono
-vietati.
-
-Il test cita l'id della regola (spec: round-count-is-positive): dal codice si
-risale all'intenzione, e una regola senza test si vede.
-
-Ogni passo ha un inizio e una fine, quindi un punto dove controllare, e il
-controllo guarda poche righe. In minime martin misura la complessità in tempo e
-in spazio di ogni unità prima e dopo il refactor, e non la peggiora senza il
-consenso dell'utente.
+- Bertrand Russell, "Elogio dell'ozio" (1932): già con la tecnica del suo tempo
+  si sarebbe potuto lavorare quattro ore al giorno, e il tempo libero avrebbe
+  dato spazio all'arte, alla scienza, alla vita.
+- Il paradosso delle spille: una macchina raddoppia la produttività. Invece di
+  lavorare tutti la metà, metà dei lavoratori resta senza lavoro e l'altra metà
+  continua a lavorare troppo.
+- Il tempo libero non lo regala la tecnologia: è una scelta su come
+  distribuire il lavoro.
+- Quell'epoca non si è mai realizzata: la produttività è cresciuta enormemente,
+  l'orario di lavoro molto meno. Si passa quasi tutto il tempo a lavorare, non a
+  vivere.
+- Con gli LLM ne abbiamo di nuovo l'occasione. Un detto dei cristiani
+  americani: "Siamo tutti pastori". Come verrà usata questa tecnologia dipende
+  anche dal contributo degli ingegneri.
+- Il costo non è trascurabile. Prima degli LLM l'impatto energetico del
+  software era percepito come tale: poche tecnologie energeticamente intensive,
+  usate da pochi (le big tech, qualche blockchain).
+- È il classico "la mia macchina inquina poco": distrae dal problema vero, che
+  la mia macchina è una, più le altre centomila del quartiere. Con gli LLM il
+  problema è di massa.
 :::
 
-## Perché ha funzionato: double loop learning
+# Un problema di ingegneria
 
-- Chris Argyris (1977): correggi la regola, non solo l'errore
-- Il termostato: accendi, o ti chiedi se 20 gradi sono giusti?
-- joshua controlla ogni turno e registra le violazioni
-- argyris ne ricava le modifiche ai file degli agenti
-- L'utente approva, e il prossimo run parte dalla regola nuova
+## "Un problema ingegneristico"
+
+- Il mio Engineering Manager
+- Un backender del legacy
 
 ::: notes
-Nota storica. Chris Argyris (1923-2013), Harvard, studiava perché le
-organizzazioni non imparano. Con Donald Schön distingue due cicli: nel single
-loop learning correggi l'azione e lasci intatta la regola che l'ha prodotta;
-nel double loop learning metti in discussione la regola. Il suo esempio è il
-termostato: accendere il riscaldamento sotto i 20 gradi è single loop learning;
-chiedersi se 20 gradi sia la temperatura giusta è double loop learning
-(Double Loop Learning in Organizations, Harvard Business Review, 1977).
-
-In minime: correggere il codice che un agente ha sbagliato è single loop
-learning. joshua confronta ogni turno con il file dell'agente e registra le
-violazioni senza fermare nessuno; argyris, in una sessione sua, propone per
-ciascuna una modifica ai file degli agenti e delle skill e applica quelle
-approvate. Cambia la regola: è double loop learning.
+- Il mio Engineering Manager: un ML engineer, con la missione di
+  portare gli LLM in produzione.
+- La frase che lascia di stucco: "La programmazione agentica è un problema
+  ingegneristico".
+- E per farlo vuole backender, specializzato nella modernizzazione
+  delle applicazioni legacy: il punto di vista di questo talk.
 :::
 
-## La domain spec di hughes: pingpong
+## Disambiguiamo
 
-```yaml
-spec: 2
-system: pingpong
-entities:
-  - name: RoundCount
-    kind: value_object
-    description: The number of rounds a game plays.
-    fields: [{name: value, type: integer, required: true}]
-    invariants:
-      - id: round-count-is-positive
-        rule: A round count is an integer of at least one.
-operations:
-  - id: play-pingpong
-    description: A game runs ping and pong to the end.
-    post: [The transcript holds exactly 2N lines.]
-properties:
-  - id: any-round-count-gives-the-alternating-transcript
-    kind: oracle
-    forall: [{name: rounds, generator: a count from 1 to 200}]
-    holds: The transcript equals the list built from the count.
-```
+- Agentic Workflow
+- Agent
+- Agentic SDLC
+- SDLC Workflow ?
 
-::: footer
-Che cosa il dominio è e deve garantire: nessun componente, nessun codice
-:::
+[Anthropic, "Building effective agents"](https://www.anthropic.com/research/building-effective-agents)
 
 ::: notes
-Pingpong: due attori, ping e pong, ciascuno con il suo thread e la sua mailbox,
-si scambiano N round di messaggi. Un estratto, nel formato di minime: il
-dominio è quello del pilot.
-
-Le sezioni: entities (entità e value object, con le loro invarianti), events,
-relations, constraints (regole che attraversano più entità), operations (pre,
-post, errori, eventi emessi), properties (per i test property-based: invariant,
-roundtrip, idempotence, metamorphic, model, oracle). hughes la scrive prima di
-ogni architettura, e `spec-check` la valida. Ogni voce diventa almeno un test
-rosso: qui la proprietà oracle diventa un test con Hypothesis su 1-200 round.
+- "Agentico" copre tre cose diverse.
+- Workflow: un'applicazione deterministica, interrotta da interrogazioni a un
+  LLM o a un altro modello computazionale. Applicazioni semi-deterministiche:
+  una definizione più ampia.
+- Applicazione agentica: scritta quasi tutta di prompt. Il deterministico è
+  solo l'infrastruttura, per esempio i server MCP che espongono gli strumenti;
+  sul layer deterministico c'è poca logica, o nessuna. Torna nell'ultima
+  slide.
+- SDLC agentico: non una categoria a sé. Un coding agent è la specializzazione
+  di un agent o di un workflow (beck è un workflow), in locale o in CI, con il
+  solo scopo di scrivere e mantenere il codice.
+- Per Anthropic ("Building effective agents", Erik Schluntz e Barry Zhang, 19
+  dicembre 2024) i workflow sono sistemi in cui LLM e strumenti sono
+  orchestrati da percorsi di codice predefiniti; gli agenti, sistemi in cui
+  gli LLM dirigono da sé i propri processi e l'uso degli strumenti. Entrambi
+  sono "sistemi agentici".
 :::
 
-## L'ADL di Ford e Richards: pingpong
+## Disambiguiamo
 
-```
-ADL:PINGPONG SYSTEM
+![](build/diagrams/three-kinds.png)
 
-DESCRIPTION Two threaded actors exchange messages for N rounds
-REQUIRES AdlFitness pytest helper
-DEFINE SYSTEM Ping Pong AS pingpong
-  DEFINE DOMAIN Actors AS actors
-    DEFINE COMPONENT Mailbox AS mailbox
-    DEFINE COMPONENT Actor AS actor
-  DEFINE DOMAIN Ping Pong AS game
-    DEFINE COMPONENT Ping AS ping
-    DEFINE COMPONENT Pong AS pong
-    DEFINE COMPONENT Game Runner AS runner
-  DEFINE DOMAIN Command Line AS cli
-    DEFINE COMPONENT Command AS command
-ASSERT(CLASSES are only CONTAINED within COMPONENTS)
-ASSERT(actors has NO DEPENDENCY on {game, cli})
-ASSERT(ping has NO DEPENDENCY on pong)
-ASSERT(pong has NO DEPENDENCY on ping)
-```
+## Double loop learning sugli agenti
 
-::: footer
-Ogni DEFINE diventa un namespace, ogni ASSERT almeno una fitness function
-:::
+- Correggi la regola, non l'errore
+- Il termostato
 
 ::: notes
-ADL, Architecture Definition Language, di Mark Richards e Neal Ford: uno
-pseudo-codice che descrive e governa la struttura di un sistema, pensato perché
-un LLM lo trasformi in codice e fitness function. Un estratto del pingpong, nel
-formato di minime (nel pilot ci sono anche rounds e messages).
-
-DEFINE dà a ogni elemento un nome leggibile e un nome fisico: il percorso dei
-nomi fisici è il namespace, per esempio pingpong.game.ping. ASSERT vieta: ping
-e pong si parlano solo attraverso le mailbox, quindi nessuno dei due può
-dipendere dall'altro. In minime ogni ASSERT diventa un test pytest o ExUnit, e
-una dipendenza vietata fa fallire la suite.
+- Chris Argyris: nel primo anello correggi l'errore; nel secondo ti chiedi se
+  è giusta la regola che lo ha prodotto.
+- L'esempio classico è il termostato: accendere il riscaldamento sotto i 20
+  gradi è un anello solo; chiedersi se 20 gradi sono la temperatura giusta è il
+  secondo.
+- Applicato agli agenti: un agente controlla ogni turno degli altri e registra
+  le violazioni delle loro regole.
+- Un secondo agente ne ricava le modifiche ai file degli agenti; l'utente le
+  approva, e il run successivo parte dalle regole nuove.
+- Un errore che si ripete non si corregge a mano ogni volta: si corregge
+  l'istruzione che lo produce.
 :::
 
-## I limiti di minime
+## Double loop learning sugli agenti
 
-- I token finiscono prima di chiudere un solo componente
-- È lento: ore per un singolo componente
-- Copilot CLI: le policy di sicurezza fermano il flusso
-- Comandi sempre diversi: pipeline bash spesso indecifrabili
-- Ogni richiesta interrompe anche il lavoro parallelo dell'utente
+![](build/diagrams/double-loop.png)
+
+## Un approccio deterministico
+
+- Ridurre il più possibile a un problema deterministico
+- L'LLM fa il resto
 
 ::: notes
-Sulla mia macchina i token finiscono prima che un componente sia chiuso.
-Perché costa tanto: un orchestratore LLM rilegge tutta la sessione a ogni
-passo. Su hello world il kent di minime ha letto 9,3 M token dalla cache:
-tiene l'intera sessione in un solo contesto, e ogni ritorno di un sub-agente
-in background è un nuovo turno che la rilegge. Come si dividono i token fra
-gli agenti, nelle misure di minime: unclebob 70,8 %, joshua 10,7 %, kent 6,4 %.
-Da sole queste percentuali dicono chi consuma, non se il costo è sostenibile.
-
-Copilot CLI: gli agenti provano di continuo comandi nuovi, e ogni comando non
-previsto dalle policy chiede un'approvazione. Il flusso si ferma, l'utente
-viene distolto da quello che sta facendo, e per rispondere deve capire una
-pipeline bash spesso illeggibile.
+- La prima intuizione: imporre al coding agent il TDD, le tre leggi di Uncle
+  Bob.
+- La seconda, dopo un hackathon interno: ridurre il problema il più possibile a
+  un problema deterministico, e riempire i buchi con un LLM.
+- Chi corregge i problemi modificando i prompt a mano ci passa il tempo.
+- Con il double loop learning (slide precedente) i prompt migliorano da soli, con
+  un intervento umano minimo: resta il tempo per ragionare.
 :::
 
-# beck
+## Pattern base di code mode
 
-## Perché beck
-
-- La promessa: ridurre i costi e i tempi
-- Prima il deterministico, l'agente solo come fallback
-- L'orchestratore è codice: verifica, committa, non rilegge la sessione
-- Contesti piccoli: a ogni agente solo la sua fetta, in JSON
-- Punti saldi: il TDD e il double loop learning di Argyris
+![](build/diagrams/deterministic-first.png)
 
 ::: notes
-Tutto ciò che si può risolvere senza un LLM si risolve senza un LLM. Chain of
-responsibility: un handler deterministico risponde quando può, altrimenti
-l'evento passa a un agente. Il vecchio orchestratore diventa una state
-machine, che non consuma token. Gli agenti non committano: committa beck, dopo
-aver verificato.
-
-Il grafo è il punto di sincronizzazione: ogni agente riceve solo il nodo su
-cui lavora. Input e output in JSON, ciascuno con il suo schema: un output
-fuori schema è SignalRejected e il turno si ripete. Ogni agente scrive solo nel
-suo scope (src/beck/agents/scopes.py): un turno che tocca un file fuori scope
-viene annullato e rifiutato. I test si lanciano con `beck send test`: niente
-pipeline bash improvvisate.
-
-Cosa resta di minime: il TDD, che beck verifica a ogni fase invece di fidarsi
-dell'agente, e il double loop learning di Argyris: un errore che si ripete corregge la
-regola. beck non dipende da nulla di minime: ne riscrive le idee buone nei suoi
-termini (docs/minime-agents.md).
+- Il pattern di base: un evento lo gestisce prima il codice deterministico;
+  quando non basta passa a un agente piccolo (Haiku), e solo per ultimo
+  all'utente.
+- È il "code mode": il codice legge tutto, all'LLM arriva solo ciò che serve.
+- Un esempio: l'output dei test. L'agente non lo legge mai: beck legge il
+  report XML (JUnit) con un parser deterministico e gli passa un summary JSON,
+  `ALL_OK` o i soli test che falliscono.
+- Se il report manca, un piccolo agente (Haiku) riassume l'output; nei pilot
+  non è mai servito.
+- Lo stesso pattern torna nella parte 3, con il code mode di Uber.
 :::
 
-## Gli agenti di beck
+## JSON in, JSON out, agenti puri
 
-- kent: lo scope, la shopping list, le decisioni
-- hughes: il dominio
-- ford: l'architettura e le interfacce
-- unclebob: il TDD, una sessione per ciclo
-- martin: il refactor e la review
-- argyris: double loop learning; per ora un log
-
-::: footer
-Eliminati: joshua, marvin, linus, unclebob-pair · simon diventa una modalità operativa
-:::
+- Un LLM come funzione pura
+- I/O validato da uno schema
+- Contesti ridotti, più efficienza e più efficacia
 
 ::: notes
-Ogni comando è un turno nuovo con un contesto piccolo: unclebob ha una
-sessione per ciclo (una sessione per unità era arrivata a 832k token per
-turno). hughes e ford, fusi in kent il 13 novembre, sono tornati il 23
-novembre: l'architettura ad agenti di minime era giusta. Di kent resta il
-nome: non orchestra più. Le parole dell'utente diventano azioni attraverso
-kent, scelte da un menu chiuso (RouteDecision).
-
-Eliminati: joshua, sostituito dai controlli deterministici; marvin, perché gli
-aggiornamenti di AGENTS.md si sono rivelati dannosi; linus, perché committa
-beck; unclebob-pair, la versione interattiva di unclebob. simon merita una
-menzione: torna come modalità operativa, in programma. Invece di implementare
-codice, distilla la documentazione dal codice che c'è già, per capire un
-sistema sconosciuto. argyris, l'agente che migliora gli agenti, per ora è un
-log (.beck/argyris.log): il double loop learning lo chiude ancora l'utente.
+- La differenza più grande: dati strutturati al posto della prosa.
+- In produzione ci sono già casi con input e output strutturati in JSON.
+- Ogni messaggio si valida con un JSON Schema; se è sbagliato torna all'agente
+  che l'ha prodotto.
+- L'esperienza dice che gli LLM gestiscono meglio un input strutturato, e un
+  output strutturato è più facile da gestire per chi lo riceve.
+- Ogni agente riceve solo la fetta del problema che gli serve, e non tiene
+  stato fra un turno e l'altro.
+- La versione estrema: zero tool. Le azioni passano al layer applicativo, che
+  interpreta l'output con più garanzie di sicurezza.
+- Un LLM diventa una funzione pura: entra JSON, esce JSON, frutto di una
+  decisione.
 :::
 
-## L'architettura di beck
+## JSON in, JSON out, agenti puri
 
-:::: {.columns}
-::: {.column width="50%"}
-**Il motore, deterministico**
+![](build/diagrams/json-in-out.png)
 
-- State machine, policy, scheduler
-- Eventi: unica fonte di verità (CQRS ed event sourcing)
-- Test, check, commit, squash, atterraggi
-:::
-::: {.column width="50%"}
-**Intorno al motore**
+## L'architettura come dato
 
-- DSL: dominio e architettura
-- Il grafo: dal requisito al test
-- Un worktree per componente
-- Agenti: comandi e risposte in JSON
-:::
-::::
+- Dall'ADL alla spec
+- Le fitness function
 
 ::: notes
-Il motore riceve un input (l'output di un agente, la risposta dell'utente),
-registra i fatti come eventi e lancia le policy di ogni nuovo evento; le policy
-comandano gli agenti o un'azione deterministica. Le DSL descrivono dominio e
-architettura; il grafo lega ogni spec id al componente, ai simboli e ai test, e
-da lì beck taglia la fetta per ciascun agente. I componenti avanzano in
-parallelo, ognuno nel suo worktree, e atterrano sul branch verificati. Le
-prossime slide entrano in ciascun pezzo.
+- Il primo DSL: l'ADL di Neal Ford e Mark Richards, come base dati per la
+  struttura del codice.
+- Un agente di front-end intervista l'utente per delimitare l'area d'impatto,
+  poi ricava l'architettura dal brownfield, o aiuta a scriverla.
+- L'architettura è una gerarchia di componenti, con le asserzioni sulle
+  dipendenze.
+- Un agente, ford, ne ricava lo scaffold e le fitness function di base, che
+  consolidano l'architettura definita.
+- Fondamentale nel brownfield: non si costruisce un bounded context nuovo, si
+  lavora su bounded context esistenti, di altri team.
+- Poi l'ADL è stato sostituito da una "spec" dell'architettura, con le stesse
+  caratteristiche della domain spec: in particolare un id univoco per ogni
+  nodo, che i test e gli agenti citano.
 :::
 
-# Come funziona
+## L'architettura come dato
 
-## L'obiettivo
+![](build/listings/example-2-7.png)
 
-- Una macchina che programma da sola, con l'umano come controllore
-- L'umano è l'architetto: dominio, architettura, metodo
-- beck è l'ingegnere: scrive test-first, verifica ogni passo, si corregge
-- L'utente approva all'inizio e fa la review alla fine
-- Può girare di notte: ciò che non risolve lo parcheggia e va avanti
+## Il dominio come dato
+
+- Invarianti e proprietà
+- Dove e cosa testare
 
 ::: notes
-Ogni regola si pesa contro questo obiettivo: una regola che ferma la macchina
-per un dettaglio che un controllore non guarderebbe (una riga che nessun test
-esegue) è una regola sbagliata. Un finding che il controllore deve vedere va
-nella review, senza fermare il lavoro. L'obiettivo di lungo periodo: beck
-riscrive beck, come un compilatore che fa il bootstrap di se stesso.
+- La domain spec: un dialetto YAML, inventato quasi da zero, che descrive un
+  dominio. Non esiste un formato standard per questo; esistono solo formati
+  di singoli progetti.
+- L'agente hughes (da John Hughes, coautore di QuickCheck) aiuta a ricavare le
+  invarianti e le proprietà del dominio.
+- Di questi agenti solo ford scrive codice, e solo le fitness function: in una
+  sola cartella, perché i test architetturali stanno in una cartella
+  dedicata in ogni applicazione.
+- Insieme, le due spec automatizzano il lavoro di chi scrive il codice: la
+  struttura dice dove testare, invarianti e proprietà dicono cosa.
 :::
 
-## Le DSL e il grafo
+## Il dominio come dato
 
-- Una spec YAML per dominio: entità, morfismi, invarianti, proprietà
-- L'architettura in YAML: componenti, interfacce, asserzioni, dipendenze
-- Un indice SQLite: spec id → componente → simboli → test
-- Le fitness function generate dalle asserzioni
-- Ogni agente riceve solo il nodo su cui lavora
+![](build/diagrams/specs.png)
+
+## Il dominio come dato
+
+![](build/listings/example-2-8.png)
+
+## Il TDD lo verifica il codice
+
+- Le tre leggi del Test Driven Development di Uncle Bob
+- Il rosso e il verde, il blu, verificati
 
 ::: notes
-ADL abbandonato per una DSL YAML nello stile della spec, con un id su ogni
-elemento. Nessuna components map: chi implementa cosa sta nell'architettura.
-I simboli vengono da tree-sitter (Python, Elixir, C). Il codice cita i
-requisiti con i marker `spec: <id>` nelle docstring. `covers` lega ogni voce
-della shopping list ("Delivers", "Done when") ai requisiti che la provano:
-una voce scoperta è un errore di validazione.
+- Le tre leggi del TDD di Robert C. Martin: niente codice di produzione senza
+  un test che fallisce; del test, solo quanto basta a fallire (non compilare è
+  fallire); del codice, solo quanto basta a passare.
+- Per un agente sono un recinto: a ogni passo un solo test rosso, e l'output
+  si verifica contro quel test.
+- Molti fanno scrivere i test agli agenti; pochi verificano il ciclo. Qui il
+  rosso e il verde non li dichiara l'agente: li verifica il codice, su
+  un'esecuzione dei test fresca.
+- unclebob porta i test al verde; la review guarda una breve checklist:
+  principi SOLID, time complexity, idiomaticità del codice.
 :::
 
-## Le sei fasi
+## Il TDD lo verifica il codice
 
-- Inquadramento: intervista, shopping list, branch
-- Survey e modello: toolchain, dominio, architettura, interfacce
-- Al giorno zero: gli acceptance test, rossi sugli unimplemented
-- Implementazione e refactor: componenti in parallelo, ciascuno nel suo worktree
-- Integrazione e chiusura: suite completa, check, review dell'utente
+![](build/diagrams/tdd.png)
+
+## Minime
+
+- PR in completa autonomia
+- Ma lento e costoso
 
 ::: notes
-Le fasi vengono da un event storming; ogni ramo è una transizione di una
-state machine. L'utente approva tre documenti (shopping list, dominio,
-architettura) e fa la review del branch. Gli acceptance test li scrive
-unclebob, uno per turno e uno per invariante, da "Done when"; beck li accetta
-solo rossi per un unimplemented e li committa prima di ogni componente. Dopo
-ogni ciclo girano nel worktree del componente: un TypeError o un
-AttributeError è un'interfaccia tradita (AcceptanceMisaligned).
+- Il coding agent, raffinato nel tempo, diventa complesso.
+- Apre e chiude una PR quasi da solo; in review i colleghi non distinguono il
+  codice dell'agente da quello di una persona.
+- Il prezzo: è lento, e fuori dal lavoro il costo in token si rivela molto
+  alto.
+- Si applica lo stesso pattern: cosa del problema si risolve in modo
+  deterministico?
+- La risposta: via la fase blu del TDD, una review per componente, e via
+  l'orchestratore LLM.
+- Resta un agente di front-end, l'interfaccia verso un server che accetta
+  comandi deterministici: beck.
 :::
 
-## Un ciclo TDD verificato
+## Minime
 
-- unclebob scrive il test rosso e lo lancia con `beck send test`
-- beck verifica il rosso su un `TestsRun` fresco e committa
-- unclebob scrive il verde; beck verifica che nessun test sia cambiato
-- martin rifà i test a codice fermo, poi il codice a test fermi
-- Un commit per componente: i cicli si squashano, il resto è un fixup
+![](build/diagrams/minime-agents.png)
+
+## Il grafo e l'event sourcing
+
+- Le spec popolano un grafo
+- Ogni evento si riesegue
 
 ::: notes
-L'evidenza è il report, mai la parola dell'agente: beck accetta una fase solo
-su un TestsRun il cui tree git è quello del working tree al momento della
-verifica, con i test dichiarati nell'esito atteso. Un errore di sintassi o di
-collection non è un rosso. L'agente non legge mai la console: riceve ALL_OK
-oppure una riga per test fallito. Un test debole trovato da martin torna a
-unclebob come ciclo riaperto al rosso. L'utente vede un commit per
-componente; le sue correzioni sono fixup, visibili fino alla chiusura.
+- Si passa a un vero database: le spec restano, ma come input iniziale.
+- L'agente di front-end aiuta a ricavarle, e da lì si popola un database
+  locale.
+- Per analizzare i crash, e per i benchmark e gli A/B test, serve la
+  rieseguibilità: event sourcing, un pattern ben noto nel lavoro di tutti i
+  giorni.
+- Tutto passa da beck, il sistema deterministico: gli eventi sono l'unica fonte
+  di verità. Anche i crash diventano eventi.
+- L'agente di front-end legge gli eventi per capire i problemi al volo.
+- Ogni prompt si può rieseguire più volte, e misurarne il consumo nel
+  dettaglio: benchmark e A/B test sugli agenti, non a sensazione.
+- L'unica proiezione è un grafo, scomposto in tabelle, da cui nasce l'input
+  strutturato degli agenti: sempre JSON validato.
 :::
 
-## Event sourcing
+## Il grafo e l'event sourcing
 
-- Un event store SQLite per iterazione; ogni payload ha uno schema
-- causation_id e correlation_id: `beck trace` segue ogni catena
-- Un crash annulla la transazione; `beck attach` riprende dopo il fix
-- Replay di un'iterazione: agenti live, registrati o misti
-- I consumi sono una proiezione: ogni numero è una somma di eventi
+![](build/diagrams/beck-flow.png)
+
+## Il grafo e l'event sourcing
+
+![](build/diagrams/event-sourcing.png)
+
+## Meno contesto, più parallelismo
+
+- Un nodo, un agente
+- I nodi in parallelo
 
 ::: notes
-I comandi non si memorizzano mai, solo gli eventi. Ogni input (l'output di un
-agente, la risposta dell'utente) si elabora in una transazione: i fatti, poi
-le policy di ogni nuovo evento. Un crash registra BeckCrashed; dopo il fix
-l'input si rielabora senza richiamare l'agente (CrashRecovered). Un turno in
-cui beck è morto riparte dal suo snapshot. `beck rewind` rifà un ciclo
-dall'evento che l'ha aperto e tiene il primo run annullato, per confrontare
-due modelli sullo stesso ciclo.
+- L'orchestratore deterministico tiene il grafo in sync con il codice.
+- Ogni agente lavora su un nodo: il contesto di unclebob si riduce a un
+  singolo test in un punto preciso del codice, e alla sua implementazione in
+  un altro punto preciso.
+- Il contesto più ampio resta quello del reviewer, martin, che però non tocca
+  più il codice: scrive note per unclebob, che ci lavora con il contesto
+  ridotto.
+- Il grafo non riduce solo il contesto: il lavoro per nodo è parallelizzabile,
+  e gli agenti partono in parallelo. Senza grafo non si può fare.
+- Anche Uber ci è arrivata: un grafo dell'organizzazione e dell'operatività
+  (servizi, dipendenze, proprietari, convenzioni) permette agli agenti la
+  discovery, invece di leggere infrastruttura, database e codice.
+- Uber non ha detto come tiene il grafo in sync con l'organizzazione; qui lo
+  tiene in sync l'orchestratore, a ogni commit.
 :::
 
-## Quando si blocca
+## Meno contesto, più parallelismo
 
-- Firma del fallimento: un blocco ripetuto 3 volte blocca il ciclo
-- Tetto per componente: 150 turni o 5 M token pesati
-- Stall detector: lo stesso turno due volte, o 10 turni senza progressi
-- Componente parcheggiato: kent propone un restart, l'utente lo approva
-- Nessun vicolo cieco: con niente da fare, `SessionIdle` chiede all'utente
+![](build/diagrams/architecture-units.png)
+
+## Non un grande LLM: un grande sistema
+
+- Token: dal 56 al 93 % in meno
+- Meno, con la complessità
 
 ::: notes
-La firma è normalizzata: (test, tipo di fallimento, messaggio) senza numeri
-di riga, indirizzi e tempi. Con p = 1 è lo stesso risultato tre volte, con
-p ≥ 2 uno schema (A B A B A B). Lo stall detector nasce dal pilot hello
-world: martin ha fatto 1.228 turni di refactor su un componente, senza
-fallire nulla, con 306 M token letti dalla cache. Un restart è un diff reale
-sul branch: l'utente lo rivede, beck lo committa come fixup dei commit che
-tocca e riapre i cicli.
+- Le applicazioni di controllo, rifatte con beck e confrontate con il vecchio
+  workflow: hello world costa il 7 % dei token, ping/pong fra il 31 e il 44 %.
+  Un risparmio dal 56 al 93 %.
+- Il risparmio cala con la complessità, ma resta significativo.
+- I numeri sono onesti: contro il proprio workflow precedente, con i run
+  falliti archiviati, corretti e rifatti da zero.
+- L'obiettivo: far rendere allo stesso modo anche i modelli più piccoli.
+  Alcuni run con unclebob e martin su Sonnet hanno prodotto programmi
+  funzionanti; Sonnet al posto di unclebob è il prossimo passo da misurare.
 :::
 
-# I numeri
+# Principi
 
-## Come si misura
+## Strade diverse, stesse conclusioni
 
-- Due percentuali: i token e i minuti degli agenti di beck rispetto a minime
-- Minuti: il modello che genera, senza comandi, test e attese
-- Token pesati: input 1, scrittura in cache 1,25, lettura 0,1, output 5
-- Le fonti: gli eventi di beck e i transcript di Claude Code
-- Pesi uguali per tutti i modelli: si confronta il lavoro, non il prezzo
+- Uber, Anthropic, beck
+- Meno contesto, più codice o (Code Mode)
 
 ::: notes
-100 % vuol dire quanto minime; sotto, beck consuma meno. I token di beck sono
-negli eventi `AgentTurnEnded` dell'iterazione, quelli di minime nei transcript
-di Claude Code, ogni messaggio contato una volta. Li somma `beck benchmark`:
-niente è stimato, niente viene da una bolletta. I pesi sono quelli dell'analisi dei costi di minime. Le due fonti concordano (+0,7 % su
-paddles, i turni falliti). Il tempo è quello degli agenti: i minuti in cui il
-modello genera, dai transcript di Claude Code, con lo stesso calcolo per beck e
-per minime. Restano fuori i comandi e i test, le attese dell'utente, i fermi, i
-limiti d'uso e la rete; i minuti degli agenti in parallelo si sommano, come i
-token. Modelli: minime tutto su Opus 5.5 (su hello joshua e simon su Sonnet
-5.5; negli altri pilot joshua, simon e marvin erano spenti). Cosa i numeri non
-dicono: come si guida un workflow pesa (su paddles il kent di minime faceva
-polling sui suoi agenti); i token di chi guida il benchmark non sono in nessuno
-dei due conti.
+- Chi lavora con gli stessi vincoli (costo dei token, finestra di contesto,
+  affidabilità) arriva alle stesse soluzioni. Un ingegnere da solo e Uber,
+  indipendentemente: è una conferma.
+- Anthropic: la soluzione più semplice possibile, e più complessità solo quando
+  migliora i risultati in modo dimostrabile.
+- Uber ("Agentic SDLC at Uber", Uday Kiran Medisetty e Adam Huda, AI Engineer
+  World's Fair 2026): i risultati degli strumenti si elaborano fuori dal
+  contesto del modello, e al modello torna solo ciò che serve. "Python sees the
+  full payload; the model receives the selected fields." Oltre 1.000 tool MCP,
+  oltre il 40 % di risparmio su tutta la flotta.
+- beck fa lo stesso con i test: l'agente non legge mai il loro output. beck
+  legge il report XML (JUnit) e gli passa un summary JSON, `ALL_OK` o i soli
+  test che falliscono; se il report manca, un piccolo agente (Haiku) fa il
+  summary.
+- Nei rerun dei pilot l'output dei test lanciati da unclebob sarebbe stato di
+  circa 150.000 token (alien-attack); il summary ne pesa 5.000. Il risparmio
+  diretto è fra l'1 e il 5 % dei token di unclebob: un minimo, perché l'output
+  resterebbe nel contesto e verrebbe riletto a ogni messaggio successivo.
+- Dal talk di Uber: oltre il 70 % delle pull request coinvolge agenti, locali o
+  nel cloud; le righe di codice per ingegnere sono raddoppiate in un anno;
+  oltre 250 migrazioni automatiche, su nove milioni di righe.
+- I sei blocchi: Model Gateway, MCP Gateway, DevPods, Agent Skills, Context
+  Graph, Cortana (l'assistente interno).
+- Cautela: sono metriche di adozione e di volume, non di qualità del software.
 :::
 
-## beck contro minime
+## Strade diverse, stesse conclusioni
 
-:::: {.columns}
-::: {.column width="50%"}
-**Primo giro: kent su opus, unclebob e martin su sonnet**
+![](build/diagrams/code-mode.png)
 
-- Token (% di minime): hello 6 %, pingpong 21 % e 17 %, paddles 6 %, alien-attack 34 %
-- Minuti degli agenti (% di minime): hello 8 %, pingpong 22 % e 19 %, paddles 16 %, alien-attack 34 %
-:::
-::: {.column width="50%"}
-**Rerun: tutti gli agenti su opus, come minime**
+## Primo principio
 
-- Token (% di minime): hello 11 %, pingpong 36 %, paddles 14 %, alien-attack 70 %
-- Minuti degli agenti (% di minime): hello 19 %, pingpong 54 %, paddles 49 %, alien-attack 84 %
-:::
-::::
+- Test, di ogni tipo
+- Misure misure misure: observability first!
+- Approccio deterministico (code mode), l'artista precedentemente noto come KISS
 
 ::: notes
-Percentuale di minime: 6 % di token vuol dire che beck ne ha spesi 6 ogni 100
-di minime. Solo iterazioni complete. Pingpong nel primo giro ha due run
-completi, il secondo e il terzo.
-
-Token pesati, in milioni: hello minime 3,53, beck 0,20 e nel rerun 0,40;
-pingpong 5,66, 1,17 e 0,95, rerun 2,03; paddles 57,10, 3,49, rerun 7,92;
-alien-attack 26,80, 9,20, rerun 18,63.
-
-Minuti degli agenti: hello minime 27,5, beck 2,2 e nel rerun 5,1; pingpong
-46,9, 10,3 e 9,1, rerun 25,3; paddles 158,7, 25,7, rerun 77,9; alien-attack
-152,9, 52,6, rerun 128,4.
-
-Paddles è gonfiato dal polling del kent di minime. Togliendo kent da entrambi,
-beck è al 25 % dei token e al 24 % dei minuti nel primo giro, al 59 % e
-all'83 % nel rerun.
-
-Alien-attack nel primo giro era al 18 % dei token alla prima review, con un
-gioco ingiocabile (prossima slide); il 34 % comprende le correzioni. La
-condizione di merge del branch: beck funziona e spende meno di minime.
+- Vincola l'agente con i test, e verifica il ciclo con il codice.
+- Misura tutto (token, tempi, eventi): i benchmark e gli A/B test, non le
+  sensazioni, dicono se un cambiamento migliora.
+- Prima il deterministico: l'LLM riempie i buchi.
 :::
 
-## Cosa ha insegnato alien-attack
+## Secondo principio
 
-- 121 test verdi, un gioco che nessuno poteva giocare
-- Ogni componente provava la sua metà; il launcher non chiamava lo schermo
-- Una regola diceva cinque cose: un ciclo, un test, una cosa provata
-- Un test lasciato acceso ha fatto crescere un gioco fino a 24 GB
-- Le risposte: una regola un'affermazione, la piramide dei test, limiti di memoria
+- I/O strutturato
+- Approccio no tools
 
 ::: notes
-Lo schermo era costruito e testato ma mai chiamato; il file dei punteggi era
-Path("."); ogni alieno compariva in colonna 0. Gli acceptance test
-controllavano solo l'exit status e la riga finale. Dopo: la regola "one rule,
-one claim" (e uno score delle congiunzioni pesato da hughes), test_pyramid che
-mappa le DSL ai test per tipo (solo gli acceptance test lanciano il
-programma), il plugin pytest di beck che misura memoria e secondi di ogni
-test e uccide i processi orfani. Nel rerun il gioco funzionava, con una
-correzione in review (schermo alternativo, cursore).
+- Tratta gli agenti come funzioni: I/O strutturato, validato da uno schema.
+- Zero tool: le azioni passano al codice, che interpreta l'output con più
+  garanzie di sicurezza.
 :::
 
-## Il giro r2: rieseguire finché è pulito
+## Terzo principio
 
-- La regola: un run con un errore si archivia, si corregge, si riparte
-- hello world: pulito all'ottavo run, dopo 11 fix
-- Il run pulito: 15 % dei token e 31 % dei minuti degli agenti di minime
-- I bug trovati: coverage, formatter, unimplemented nascosti, grafo vecchio
-- Gli agenti ora chiedono le parole ambigue e i testi che l'utente legge
+- Double loop sui prompt
+- Double loop sul codice
 
 ::: notes
-Hello world r2: il run pulito spende il 15 % dei token e il 31 % dei minuti
-degli agenti di minime (8,4 contro 27,5), con tutti gli agenti su opus: kent,
-hughes, ford, unclebob e martin. Esempi di fix: coverage.py leggeva i path come nomi di moduli; i
-file generati non passavano il formatter del progetto; un acceptance test che
-confronta prima stdout nascondeva il NotImplementedError del programma
-(ora un sitecustomize nel plugin lo annota); "touches no file" letto come
-"non legge nessun file" produceva una regola impossibile. pingpong è in corso
-con la stessa regola.
+- Double loop learning: correggi la regola, non solo l'errore.
+- Non scrivere prompt: falli distillare da un agente di front-end, con cui si
+  dialoga (in minime, kent).
+- Sul codice vale lo stesso: un difetto che si ripete si corregge nella regola
+  che lo produce.
+- Il metodo conta più del modello: la domanda non è quale modello rende
+  meglio, ma come far rendere tutti i modelli allo stesso modo.
 :::
 
-# Il futuro
+## Tutto prompt è un antipattern
 
-## Prossimi passi
-
-- Mutation test dopo il refactor di ogni componente
-- Il costo in tempo e memoria misurato su input crescenti
-- Una scala di review fra il ciclo e il componente
-- Modalità confronto: lo stesso ciclo su due modelli, sceglie l'utente
-- Un agente front-end: si parla con beck, l'orchestratore diventa minime
+- Applicazione più agentica possibile: un antipattern
+- se l'applicazione è anemica: code smell
 
 ::: notes
-Mutation test: un mutante che sopravvive è un test debole, va a martin; un
-budget di round per componente evita loop infiniti. Il costo: non decidibile
-in generale (Rice), ma misurabile contando allocazioni e passi su input di
-taglia 10, 100, 1000 generati da un seed, e con lo steady state per i loop.
-Altro: il replay da un evento qualsiasi di un pilot, l'osservabilità per
-girare in CI/CD, lo split deterministico delle regole sopra soglia. La prima
-release: minime viene deprecato, questo progetto prende il nome minime e
-l'agente front-end prende il nome beck.
+- L'applicazione agentica, scritta quasi tutta di prompt, è un antipattern.
+- La logica va il più possibile nel codice deterministico: lì si testa, si
+  verifica, costa poco.
+- L'LLM resta dove serve davvero: dove il codice non basta.
+- È il consiglio di Anthropic letto da un ingegnere: la soluzione più semplice,
+  e la complessità solo quando migliora i risultati.
+:::
+
+# Bonus track
+
+## Fotografo, fabbro, falegname
+
+- Claude e FreeCAD
+- Dal progetto all'ordine
+
+::: notes
+- Non è l'inizio di una barzelletta.
+- Claude, collegato a un server MCP che espone l'API di FreeCAD, ha progettato
+  uno scaffale, dei supporti per le ringhiere e un'impugnatura su misura per
+  una macchina fotografica pesante.
+- Per lo scaffale, le developer API di eBay hanno trasformato la distinta dei
+  pezzi in un preventivo, e poi in un ordine di legname secondo i tagli del
+  fornitore scelto.
+- Per i supporti delle ringhiere, il costo è sceso di mille euro rispetto al
+  progetto iniziale di un geometra.
+:::
+
+# Chiusura
+
+## Bibliografia
+
+- [Russell, "In Praise of Idleness"](https://harpers.org/archive/1932/10/in-praise-of-idleness/)
+- [Anthropic, "Building effective agents"](https://www.anthropic.com/research/building-effective-agents)
+- [Argyris, "Double Loop Learning"](https://hbr.org/1977/09/double-loop-learning-in-organizations)
+- [Uber, "Agentic SDLC at Uber"](https://www.youtube.com/watch?v=17-YSUHo6Lk)
+
+::: notes
+- Le risorse citate nel talk, nell'ordine in cui compaiono: prima le idee,
+  poi (slide successiva) l'ingegneria.
+- Le slide restano a disposizione: i link si aprono dal deck.
+:::
+
+## Bibliografia: l'ingegneria
+
+- [Richards e Ford, ADL](https://www.developertoarchitect.com/downloads/adl-ref.pdf)
+- [Uncle Bob, "The Three Rules of TDD"](http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd)
+- [Fowler, "Refactoring"](https://martinfowler.com/books/refactoring.html)
+- [Fowler, "Event Sourcing"](https://martinfowler.com/eaaDev/EventSourcing.html)
+- [beck](https://github.com/korsmakolnikov/beck)
+
+::: notes
+- I mattoni di beck: l'ADL, il TDD, il refactoring, l'event sourcing.
+- E beck stesso, pubblico su GitHub.
+:::
+
+## Grazie
+
+- Domande?
+- github.com/korsmakolnikov/beck
+
+::: notes
+- Grazie a tutti.
+- Il codice di beck è pubblico: chi vuole provarlo parta dal README.
 :::
