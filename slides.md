@@ -2,7 +2,7 @@
 title: "High order engineering"
 author:
   - "Federico Caprari (github.com/korsmakolnikov)"
-  - "Filippo Minutella"
+  - "Filippo Minutella (github.com/minu7)"
 date: "dicembre 2026"
 lang: it-IT
 ---
@@ -84,28 +84,9 @@ lang: it-IT
 
 # Un problema di ingegneria
 
-## "Un problema ingegneristico"
-
-- Il mio Engineering Manager
-- Un backender del legacy
-
-::: notes
-- Il mio Engineering Manager: un ML engineer, con la missione di
-  portare gli LLM in produzione.
-- La frase che lascia di stucco: "La programmazione agentica è un problema
-  ingegneristico".
-- E per farlo vuole backender, specializzato nella modernizzazione
-  delle applicazioni legacy: il punto di vista di questo talk.
-:::
-
 ## Disambiguiamo
 
-- Agentic Workflow
-- Agent
-- Agentic SDLC
-- SDLC Workflow ?
-
-[Anthropic, "Building effective agents"](https://www.anthropic.com/research/building-effective-agents)
+![](build/diagrams/three-kinds.png)
 
 ::: notes
 - "Agentico" copre tre cose diverse.
@@ -126,96 +107,50 @@ lang: it-IT
   sono "sistemi agentici".
 :::
 
-## Disambiguiamo
+## Il TDD degli agenti
 
-![](build/diagrams/three-kinds.png)
-
-## Double loop learning sugli agenti
-
-- Correggi la regola, non l'errore
-- Il termostato
+- Le tre leggi del Test Driven Development di Uncle Bob
+- Il rosso e il verde: parola dell'agente
 
 ::: notes
-- Chris Argyris: nel primo anello correggi l'errore; nel secondo ti chiedi se
-  è giusta la regola che lo ha prodotto.
-- L'esempio classico è il termostato: accendere il riscaldamento sotto i 20
-  gradi è un anello solo; chiedersi se 20 gradi sono la temperatura giusta è il
-  secondo.
-- Applicato agli agenti: un agente controlla ogni turno degli altri e registra
-  le violazioni delle loro regole.
-- Un secondo agente ne ricava le modifiche ai file degli agenti; l'utente le
-  approva, e il run successivo parte dalle regole nuove.
-- Un errore che si ripete non si corregge a mano ogni volta: si corregge
-  l'istruzione che lo produce.
+- Le tre leggi del TDD di Robert C. Martin: niente codice di produzione senza
+  un test che fallisce; del test, solo quanto basta a fallire (non compilare è
+  fallire); del codice, solo quanto basta a passare.
+- Per un agente sono un recinto: a ogni passo un solo test rosso, e l'output
+  si verifica contro quel test.
+- Molti fanno scrivere i test agli agenti; pochi verificano il ciclo.
+- La prima versione di minime: unclebob scrive il test e lo esegue da sé;
+  linus, un comando deterministico, fa solo il commit. Il rosso e il verde
+  sono la parola dell'agente.
+- Il blu: martin rifà l'unità e la consegna come fixup, con gli stessi test.
 :::
 
-## Double loop learning sugli agenti
+## Il TDD degli agenti
 
-![](build/diagrams/double-loop.png)
+![](build/diagrams/tdd.png)
 
-## Un approccio deterministico
+## Il TDD, poi: audit e review
 
-- Ridurre il più possibile a un problema deterministico
-- L'LLM fa il resto
+![](build/diagrams/tdd-review.png)
 
 ::: notes
-- La prima intuizione: imporre al coding agent il TDD, le tre leggi di Uncle
-  Bob.
-- La seconda, dopo un hackathon interno: ridurre il problema il più possibile a
-  un problema deterministico, e riempire i buchi con un LLM.
-- Chi corregge i problemi modificando i prompt a mano ci passa il tempo.
-- Con il double loop learning (slide precedente) i prompt migliorano da soli, con
-  un intervento umano minimo: resta il tempo per ragionare.
+- Il passo successivo: a unità finita, martin controlla dai commit che
+  unclebob abbia seguito il ciclo, un test rosso prima di ogni verde.
+- L'utente approva l'audit; linus fa lo squash, un commit per unità.
+- martin fa la review di quel commit: principi SOLID, time complexity,
+  idiomaticità del codice. L'utente fa la sua e manda le correzioni, che
+  unclebob applica come fixup.
+- Il ciclo è ancora la parola degli agenti, controllata a posteriori: in beck
+  il rosso e il verde li verifica il codice, su un'esecuzione dei test fresca.
 :::
-
-## Pattern base di code mode
-
-![](build/diagrams/deterministic-first.png)
-
-::: notes
-- Il pattern di base: un evento lo gestisce prima il codice deterministico;
-  quando non basta passa a un agente piccolo (Haiku), e solo per ultimo
-  all'utente.
-- È il "code mode": il codice legge tutto, all'LLM arriva solo ciò che serve.
-- Un esempio: l'output dei test. L'agente non lo legge mai: beck legge il
-  report XML (JUnit) con un parser deterministico e gli passa un summary JSON,
-  `ALL_OK` o i soli test che falliscono.
-- Se il report manca, un piccolo agente (Haiku) riassume l'output; nei pilot
-  non è mai servito.
-- Lo stesso pattern torna nella parte 3, con il code mode di Uber.
-:::
-
-## JSON in, JSON out, agenti puri
-
-- Un LLM come funzione pura
-- I/O validato da uno schema
-- Contesti ridotti, più efficienza e più efficacia
-
-::: notes
-- La differenza più grande: dati strutturati al posto della prosa.
-- In produzione ci sono già casi con input e output strutturati in JSON.
-- Ogni messaggio si valida con un JSON Schema; se è sbagliato torna all'agente
-  che l'ha prodotto.
-- L'esperienza dice che gli LLM gestiscono meglio un input strutturato, e un
-  output strutturato è più facile da gestire per chi lo riceve.
-- Ogni agente riceve solo la fetta del problema che gli serve, e non tiene
-  stato fra un turno e l'altro.
-- La versione estrema: zero tool. Le azioni passano al layer applicativo, che
-  interpreta l'output con più garanzie di sicurezza.
-- Un LLM diventa una funzione pura: entra JSON, esce JSON, frutto di una
-  decisione.
-:::
-
-## JSON in, JSON out, agenti puri
-
-![](build/diagrams/json-in-out.png)
 
 ## L'architettura come dato
 
-- Dall'ADL alla spec
-- Le fitness function
+![](build/listings/example-2-4.png)
 
 ::: notes
+- Dall'ADL alla spec
+- Le fitness function
 - Il primo DSL: l'ADL di Neal Ford e Mark Richards, come base dati per la
   struttura del codice.
 - Un agente di front-end intervista l'utente per delimitare l'area d'impatto,
@@ -231,16 +166,13 @@ lang: it-IT
   nodo, che i test e gli agenti citano.
 :::
 
-## L'architettura come dato
-
-![](build/listings/example-2-7.png)
-
 ## Il dominio come dato
 
-- Invarianti e proprietà
-- Dove e cosa testare
+![](build/listings/example-2-5.png)
 
 ::: notes
+- Invarianti e proprietà
+- Dove e cosa testare
 - La domain spec: un dialetto YAML, inventato quasi da zero, che descrive un
   dominio. Non esiste un formato standard per questo; esistono solo formati
   di singoli progetti.
@@ -253,35 +185,27 @@ lang: it-IT
   struttura dice dove testare, invarianti e proprietà dicono cosa.
 :::
 
-## Il dominio come dato
+## Minime
 
-![](build/diagrams/specs.png)
+![](build/diagrams/minime-agents.png)
 
-## Il dominio come dato
+## Double loop learning sugli agenti
 
-![](build/listings/example-2-8.png)
-
-## Il TDD lo verifica il codice
-
-- Le tre leggi del Test Driven Development di Uncle Bob
-- Il rosso e il verde, il blu, verificati
+![](build/diagrams/double-loop.png)
 
 ::: notes
-- Le tre leggi del TDD di Robert C. Martin: niente codice di produzione senza
-  un test che fallisce; del test, solo quanto basta a fallire (non compilare è
-  fallire); del codice, solo quanto basta a passare.
-- Per un agente sono un recinto: a ogni passo un solo test rosso, e l'output
-  si verifica contro quel test.
-- Molti fanno scrivere i test agli agenti; pochi verificano il ciclo. Qui il
-  rosso e il verde non li dichiara l'agente: li verifica il codice, su
-  un'esecuzione dei test fresca.
-- unclebob porta i test al verde; la review guarda una breve checklist:
-  principi SOLID, time complexity, idiomaticità del codice.
+- Chris Argyris: nel primo anello correggi l'errore; nel secondo ti chiedi se
+  è giusta la regola che lo ha prodotto.
+- L'esempio classico è il termostato: accendere il riscaldamento sotto i 20
+  gradi è un anello solo; chiedersi se 20 gradi sono la temperatura giusta è il
+  secondo.
+- Applicato agli agenti: un agente controlla ogni turno degli altri e registra
+  le violazioni delle loro regole.
+- Un secondo agente ne ricava le modifiche ai file degli agenti; l'utente le
+  approva, e il run successivo parte dalle regole nuove.
+- Un errore che si ripete non si corregge a mano ogni volta: si corregge
+  l'istruzione che lo produce.
 :::
-
-## Il TDD lo verifica il codice
-
-![](build/diagrams/tdd.png)
 
 ## Minime
 
@@ -302,14 +226,64 @@ lang: it-IT
   comandi deterministici: beck.
 :::
 
-## Minime
+## Un approccio deterministico
 
-![](build/diagrams/minime-agents.png)
+- Ridurre il più possibile a un problema deterministico
+- Ridurre il contesto per limitare i consumi e la complessità
+- L'LLM fa il resto
 
-## Il grafo e l'event sourcing
+::: notes
+- La prima intuizione: imporre al coding agent il TDD, le tre leggi di Uncle
+  Bob.
+- La seconda, dopo un hackathon interno: ridurre il problema il più possibile a
+  un problema deterministico, e riempire i buchi con un LLM.
+- Chi corregge i problemi modificando i prompt a mano ci passa il tempo.
+- Con il double loop learning i prompt migliorano da soli, con
+  un intervento umano minimo: resta il tempo per ragionare.
+:::
 
-- Le spec popolano un grafo
-- Ogni evento si riesegue
+## CODE MODE: La mia versione
+
+![](build/diagrams/deterministic-first.png)
+
+::: notes
+- Il pattern di base: un evento lo gestisce prima il codice deterministico;
+  quando non basta passa a un agente piccolo (Haiku), e solo per ultimo
+  all'utente.
+- È il "code mode": il codice legge tutto, all'LLM arriva solo ciò che serve.
+- Un esempio: l'output dei test. L'agente non lo legge mai: beck legge il
+  report XML (JUnit) con un parser deterministico e gli passa un summary JSON,
+  `ALL_OK` o i soli test che falliscono.
+- Se il report manca, un piccolo agente (Haiku) riassume l'output; nei pilot
+  non è mai servito.
+- Lo stesso pattern torna nella parte 3, con il code mode di Uber.
+:::
+
+## JSON in, JSON out, agenti puri
+
+![](build/diagrams/json-in-out.png)
+
+::: notes
+- Un LLM come funzione pura
+- I/O validato da uno schema
+- Contesti ridotti, più efficienza e più efficacia
+- La differenza più grande: dati strutturati al posto della prosa.
+- In produzione ci sono già casi con input e output strutturati in JSON.
+- Ogni messaggio si valida con un JSON Schema; se è sbagliato torna all'agente
+  che l'ha prodotto.
+- L'esperienza dice che gli LLM gestiscono meglio un input strutturato, e un
+  output strutturato è più facile da gestire per chi lo riceve.
+- Ogni agente riceve solo la fetta del problema che gli serve, e non tiene
+  stato fra un turno e l'altro.
+- La versione estrema: zero tool. Le azioni passano al layer applicativo, che
+  interpreta l'output con più garanzie di sicurezza.
+- Un LLM diventa una funzione pura: entra JSON, esce JSON, frutto di una
+  decisione.
+:::
+
+## Il ciclo di vita di beck
+
+![](build/diagrams/beck-lifecycle.png)
 
 ::: notes
 - Si passa a un vero database: le spec restano, ma come input iniziale.
@@ -327,18 +301,13 @@ lang: it-IT
   strutturato degli agenti: sempre JSON validato.
 :::
 
-## Il grafo e l'event sourcing
+## Un'iterazione di beck
 
 ![](build/diagrams/beck-flow.png)
 
-## Il grafo e l'event sourcing
-
-![](build/diagrams/event-sourcing.png)
-
 ## Meno contesto, più parallelismo
 
-- Un nodo, un agente
-- I nodi in parallelo
+![](build/diagrams/architecture-units.png)
 
 ::: notes
 - L'orchestratore deterministico tiene il grafo in sync con il codice.
@@ -357,14 +326,27 @@ lang: it-IT
   tiene in sync l'orchestratore, a ogni commit.
 :::
 
-## Meno contesto, più parallelismo
+## A/B test sugli agenti
 
-![](build/diagrams/architecture-units.png)
+![](build/diagrams/ab-test.png)
+
+::: notes
+- Lo stesso nodo del grafo, lo stesso input, due cicli unclebob e martin in
+  parallelo: uno su Opus, l'altro su Sonnet.
+- Gli eventi misurano token, tempo ed esito di ciascuno: si confrontano i
+  modelli sul lavoro vero, non a sensazione.
+- Senza grafo ed event sourcing non si può fare: è il parallelismo per nodo,
+  più la rieseguibilità.
+:::
 
 ## Non un grande LLM: un grande sistema
 
 - Token: dal 56 al 93 % in meno
 - Meno, con la complessità
+- Replayability
+- Parallelismo
+- A/B testing
+- Auditability
 
 ::: notes
 - Le applicazioni di controllo, rifatte con beck e confrontate con il vecchio
@@ -377,8 +359,6 @@ lang: it-IT
   Alcuni run con unclebob e martin su Sonnet hanno prodotto programmi
   funzionanti; Sonnet al posto di unclebob è il prossimo passo da misurare.
 :::
-
-# Principi
 
 ## Strade diverse, stesse conclusioni
 
@@ -412,27 +392,26 @@ lang: it-IT
 - Cautela: sono metriche di adozione e di volume, non di qualità del software.
 :::
 
-## Strade diverse, stesse conclusioni
+# Takeaways
 
-![](build/diagrams/code-mode.png)
+## Uno
 
-## Primo principio
-
-- Test, di ogni tipo
+- Guardrails: test, di ogni tipo (PBTs, Fitness Function, Unit, Integration, e2e, Metodi Formali)
 - Misure misure misure: observability first!
-- Approccio deterministico (code mode), l'artista precedentemente noto come KISS
+- Code Mode
 
 ::: notes
 - Vincola l'agente con i test, e verifica il ciclo con il codice.
 - Misura tutto (token, tempi, eventi): i benchmark e gli A/B test, non le
   sensazioni, dicono se un cambiamento migliora.
-- Prima il deterministico: l'LLM riempie i buchi.
+- Prima il deterministico: l'LLM riempie i buchi. Il code mode è l'artista
+  precedentemente noto come KISS.
 :::
 
-## Secondo principio
+## Due
 
 - I/O strutturato
-- Approccio no tools
+- Approccio zero tools
 
 ::: notes
 - Tratta gli agenti come funzioni: I/O strutturato, validato da uno schema.
@@ -440,7 +419,7 @@ lang: it-IT
   garanzie di sicurezza.
 :::
 
-## Terzo principio
+## Tre
 
 - Double loop sui prompt
 - Double loop sul codice
@@ -455,10 +434,12 @@ lang: it-IT
   meglio, ma come far rendere tutti i modelli allo stesso modo.
 :::
 
-## Tutto prompt è un antipattern
+## Tutto prompt è un antipattern?
 
 - Applicazione più agentica possibile: un antipattern
 - se l'applicazione è anemica: code smell
+
+![](build/diagrams/agent.png)
 
 ::: notes
 - L'applicazione agentica, scritta quasi tutta di prompt, è un antipattern.
@@ -488,40 +469,4 @@ lang: it-IT
   progetto iniziale di un geometra.
 :::
 
-# Chiusura
-
-## Bibliografia
-
-- [Russell, "In Praise of Idleness"](https://harpers.org/archive/1932/10/in-praise-of-idleness/)
-- [Anthropic, "Building effective agents"](https://www.anthropic.com/research/building-effective-agents)
-- [Argyris, "Double Loop Learning"](https://hbr.org/1977/09/double-loop-learning-in-organizations)
-- [Uber, "Agentic SDLC at Uber"](https://www.youtube.com/watch?v=17-YSUHo6Lk)
-
-::: notes
-- Le risorse citate nel talk, nell'ordine in cui compaiono: prima le idee,
-  poi (slide successiva) l'ingegneria.
-- Le slide restano a disposizione: i link si aprono dal deck.
-:::
-
-## Bibliografia: l'ingegneria
-
-- [Richards e Ford, ADL](https://www.developertoarchitect.com/downloads/adl-ref.pdf)
-- [Uncle Bob, "The Three Rules of TDD"](http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd)
-- [Fowler, "Refactoring"](https://martinfowler.com/books/refactoring.html)
-- [Fowler, "Event Sourcing"](https://martinfowler.com/eaaDev/EventSourcing.html)
-- [beck](https://github.com/korsmakolnikov/beck)
-
-::: notes
-- I mattoni di beck: l'ADL, il TDD, il refactoring, l'event sourcing.
-- E beck stesso, pubblico su GitHub.
-:::
-
-## Grazie
-
-- Domande?
-- github.com/korsmakolnikov/beck
-
-::: notes
-- Grazie a tutti.
-- Il codice di beck è pubblico: chi vuole provarlo parta dal README.
-:::
+# Grazie
