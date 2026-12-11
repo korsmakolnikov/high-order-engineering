@@ -8,7 +8,8 @@ A slide of the menabò is a `## N.M Title` section with these parts, each openin
 * `**Note**`, then the speaker's points;
 * `**Foto**: images/x.jpg`, a picture beside the lines (the slide gets two columns);
 * `**Schema**: name`, a diagram of diagrams.py, on a slide of its own after this one (more than one is allowed);
-  in a section with no `**Slide**`, the first diagram is the section's own slide, with its title and its notes;
+  in a section with no `**Slide**`, the first picture (diagram or example) is the section's own slide, with its notes;
+* `**Figura**: name`, a diagram of diagrams.py under the lines, on the same slide;
 * `**Esempio**`, then a fenced block: its text drawn as a listing, on a slide of its own after this one.
 
 The `## Titolo del talk` section gives the title (`**Slide**: title`) and the authors (`**Autori**`, one point each).
@@ -41,17 +42,19 @@ def slide(block: str, listings: Path) -> list[str]:
     if pictures:
         lines = "\n".join([":::::: columns", "::: column", lines, ":::", "::: column",
                            *(f"![]({picture})" for picture in pictures), ":::", "::::::"])
-    schemas = field(block, "Schema")
-    if not lines and schemas:
-        lines = f"![](build/diagrams/{schemas.pop(0)}.png)"
-    out = [f"## {title}", "", lines, "", "::: notes", notes, ":::", ""]
-    for name in schemas:
-        out += [f"## {title}", "", f"![](build/diagrams/{name}.png)", ""]
+    for name in field(block, "Figura"):
+        lines += f"\n\n![](build/diagrams/{name}.png)"
+    pictures = [f"build/diagrams/{name}.png" for name in field(block, "Schema")]
     example = re.search(r"^\*\*Esempio\*\*.*?\n```(\w*)\n(.*?)\n```", block, re.S | re.M)
     if example:
         slug = "example-" + number.replace(".", "-")
         (listings / f"{slug}.txt").write_text(f"{example.group(1)}\n{example.group(2)}\n", encoding="utf-8", newline="\n")
-        out += [f"## {title}", "", f"![]({listings.as_posix()}/{slug}.png)", ""]
+        pictures.append(f"{listings.as_posix()}/{slug}.png")
+    if not lines and pictures:
+        lines = f"![]({pictures.pop(0)})"
+    out = [f"## {title}", "", lines, ""] + (["::: notes", notes, ":::", ""] if notes else [])
+    for picture in pictures:
+        out += [f"## {title}", "", f"![]({picture})", ""]
     return out
 
 

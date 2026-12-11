@@ -31,6 +31,7 @@ class Drawing:
 
     shapes: list[str] = field(default_factory=list)
     labels: list[str] = field(default_factory=list)
+    height: int = HEIGHT
 
     def text(self, x: float, y: float, line: str, size: int = 30, ink: str = INK["human"], anchor: str = "middle",
              font: str = MONO) -> None:
@@ -106,12 +107,12 @@ class Drawing:
             f'markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="{ink}"/></marker>'
             for kind, ink in INK.items())
         # In user space: a box relative to a straight line is zero high, and the line would vanish.
-        glow = (f'<filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="{WIDTH}" height="{HEIGHT}">'
+        glow = (f'<filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="{WIDTH}" height="{self.height}">'
                 '<feGaussianBlur stdDeviation="4" result="blur"/>'
                 '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
         body = "\n".join(self.shapes + self.labels)
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" '
-                f'viewBox="0 0 {WIDTH} {HEIGHT}">\n<defs>{glow}{heads}</defs>\n{body}\n</svg>\n')
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{self.height}" '
+                f'viewBox="0 0 {WIDTH} {self.height}">\n<defs>{glow}{heads}</defs>\n{body}\n</svg>\n')
 
 
 def fits(label: str, size: int, width: float, sub: str = "") -> None:
@@ -161,36 +162,31 @@ def deterministic_first(d: Drawing) -> None:
 
 
 def double_loop(d: Drawing) -> None:
-    """2.4: the first loop corrects the error, the second the rule that made it."""
-    d.box(40, 170, 330, 120, "Regole", sub="i file degli agenti")
-    d.box(635, 170, 330, 120, "Azione", "llm", "i turni degli agenti")
-    d.box(1230, 170, 330, 120, "Risultato", sub="gli eventi")
-    d.arrow("M370,230 H627")
-    d.arrow("M965,230 H1222", "llm")
-    d.arrow("M1395,170 C1395,40 800,40 800,162", "code", "1° anello: correggi l'errore", (1100, 62))
-    d.box(1230, 450, 330, 120, "Audit", sub="le violazioni")
-    d.box(635, 450, 330, 120, "argyris", "llm", "propone una PR")
-    d.box(40, 450, 330, 120, "Utente", "human", "approva")
-    d.arrow("M1395,290 V442")
-    d.arrow("M1230,510 H973")
-    d.arrow("M635,510 H378", "llm")
-    d.arrow("M205,450 V298", "human")
-    d.plate(800, 370, "2° anello: correggi la regola", 24, INK["llm"])
+    """2.7: one agent audits the turns of another; a third rewrites the prompt that broke the rules."""
+    d.box(40, 120, 330, 130, "Utente", "human", "dà un comando")
+    d.box(635, 120, 330, 130, "Agente A", "llm", "direttive di massima")
+    d.box(1230, 120, 330, 130, "Agente B", "llm", "audit dei turni")
+    d.store(1230, 400, 330, 150, "Violazioni", "delle regole")
+    d.box(635, 410, 330, 130, "Agente C", "llm", "riscrive il prompt")
+    d.arrow("M370,185 H627", "human")
+    d.arrow("M965,185 H1222", "llm", "i turni", (1095, 150), size=22)
+    d.arrow("M1395,250 V392", "llm", "registra", (1395, 320), size=22)
+    d.arrow("M1230,475 H973", "code")
+    d.arrow("M800,410 V258", "llm", "nuovo prompt di A", (800, 334), dashed=True, size=22)
+    d.plate(300, 475, "2° anello: correggi la regola", 24, INK["llm"])
     d.legend()
 
 
 def json_in_out(d: Drawing) -> None:
-    """2.5: an LLM as a pure function, between two schemas."""
-    d.store(20, 160, 220, 150, "Grafo")
-    d.box(320, 170, 250, 130, "beck", sub="la fetta")
-    d.box(650, 150, 360, 170, "LLM", "llm", "zero tool, zero stato")
-    d.box(1090, 170, 220, 130, "beck", sub="valida")
-    d.box(1390, 170, 190, 130, "Azioni", sub="commit, test")
-    d.arrow("M240,235 H312")
-    d.arrow("M570,235 H642", label="JSON", at=(606, 150))
-    d.arrow("M1010,235 H1082", "llm", "JSON", (1046, 150))
-    d.arrow("M1310,235 H1382", label="ok", at=(1346, 150))
-    d.arrow("M1200,300 V420 H830 V328", "code", "fuori schema: rifiutato", (1015, 420))
+    """2.11: an LLM as a pure function, between two schemas."""
+    d.box(80, 170, 280, 130, "beck", sub="l'input")
+    d.box(500, 150, 400, 170, "LLM", "llm", "zero tool, zero stato")
+    d.box(1040, 170, 240, 130, "beck", sub="valida")
+    d.box(1360, 170, 220, 130, "Azioni", sub="commit, test")
+    d.arrow("M360,235 H492", label="JSON", at=(426, 150))
+    d.arrow("M900,235 H1032", "llm", "JSON", (966, 150))
+    d.arrow("M1280,235 H1352", label="ok", at=(1316, 150))
+    d.arrow("M1160,300 V420 H700 V328", "code", "fuori schema: rifiutato", (930, 420))
     d.plate(800, 530, "entra JSON, esce JSON: una decisione", 28, INK["human"])
     d.legend(("code", "llm"))
 
@@ -211,23 +207,43 @@ def specs(d: Drawing) -> None:
 
 
 def tdd(d: Drawing) -> None:
-    """2.8: the agent writes, the code verifies red, green and blue on a fresh run."""
-    rows = [("rosso", "red", "unclebob", "scrive un test", "Commit rosso", "", "fallisce il nuovo"),
-            ("verde", "green", "unclebob", "scrive il codice", "Commit verde", "", "passa, test intatti"),
-            ("blu", "blue", "martin", "refactor dell'unità", "Commit blu", "un fixup", "stessi test, verdi")]
-    for index, (name, kind, agent, task, commit, note, check) in enumerate(rows):
+    """2.2: minime at first: the agent runs the tests itself, and linus only commits what the agent declares."""
+    rows = [("rosso", "red", "unclebob", "scrive un test, lo esegue", "Commit rosso", "test:"),
+            ("verde", "green", "unclebob", "scrive il codice, lo esegue", "Commit verde", "feat:"),
+            ("blu", "blue", "martin", "refactor, esegue i test", "Commit blu", "un fixup")]
+    for index, (name, kind, agent, task, commit, note) in enumerate(rows):
         top = 73 + index * 200
         d.heading(30, top - 25, name, kind)
-        d.box(30, top, 380, 100, agent, "llm", task)
-        d.box(610, top, 380, 100, "beck", sub="esegue i test")
+        d.box(30, top, 440, 100, agent, "llm", task)
+        d.box(700, top, 300, 100, "linus", sub="solo il commit")
         d.box(1190, top, 350, 100, commit, kind, note)
-        d.arrow(f"M410,{top + 60} H602", "llm")
-        d.arrow(f"M990,{top + 50} H1182", kind, check, (1086, top + 15), size=22)
-        d.arrow(f"M610,{top + 22} C540,{top - 22} 480,{top - 22} 418,{top + 22}", "code")
-        d.plate(510, top - 22, "no: indietro", 22, INK["code"])
-    d.arrow("M1365,173 V223 H220 V265", "red")
-    d.arrow("M1365,373 V423 H220 V465", "green", "unità finita", (800, 423), size=22)
-    d.arrow("M1540,323 H1580 V18 H220 V65", "green", "prossimo test", (1100, 18), size=22)
+        d.arrow(f"M470,{top + 50} H692", "llm", "lo dice l'agente", (585, top + 15), dashed=True, size=22)
+        d.arrow(f"M1000,{top + 50} H1182", kind)
+    d.arrow("M1365,173 V223 H250 V265", "red")
+    d.arrow("M1365,373 V423 H250 V465", "green", "unità finita", (800, 423), size=22)
+    d.arrow("M1540,323 H1580 V18 H250 V65", "green", "prossimo test", (1100, 18), size=22)
+    d.legend()
+
+
+def tdd_review(d: Drawing) -> None:
+    """2.3: the next step of minime: martin audits the red and green commits, linus squashes, then the reviews."""
+    d.heading(30, 40, "per componente", "llm")
+    d.box(30, 80, 360, 120, "unclebob", "llm", "scrive ed esegue i test")
+    d.box(540, 80, 300, 120, "linus", sub="commit test: / feat:")
+    d.arrow("M390,125 H532", "llm", "rosso, verde", (465, 60), size=20)
+    d.arrow("M540,175 H398", "code", "prossimo test", (465, 230), size=20)
+    d.box(960, 80, 340, 120, "martin", "llm", "audit rosso/verde")
+    d.arrow("M840,140 H952", "code", "unità finita", (900, 60), size=20)
+    d.box(1400, 80, 180, 120, "Utente", "human", "approva")
+    d.arrow("M1300,140 H1392", "llm")
+    d.box(1280, 380, 300, 120, "linus", sub="squash")
+    d.arrow("M1490,200 V372", "human")
+    d.box(780, 380, 380, 120, "martin", "llm", "review del commit")
+    d.arrow("M1280,440 H1168", "code", "un commit per unità", (1220, 525), size=20)
+    d.box(330, 380, 330, 120, "Utente", "human", "review, correzioni")
+    d.arrow("M780,440 H668", "llm", "i rilievi", (724, 525), size=20)
+    d.arrow("M330,440 H210 V208", "human", "fixup", (210, 300), dashed=True, size=20)
+    d.legend()
 
 
 def event_sourcing(d: Drawing) -> None:
@@ -260,6 +276,26 @@ elements:
   depends_on: [round-count, actors]"""
 
 
+def beck_lifecycle(d: Drawing) -> None:
+    """2.13: the DSLs fill the graph; beck walks it and emits events, the policies command the agents, and their
+    commands become new events, which update the projection."""
+    d.box(30, 100, 220, 120, "DSL", sub="ADL, spec")
+    d.store(340, 85, 260, 150, "Grafo", "la projection")
+    d.box(690, 100, 300, 120, "beck", sub="ripercorre il grafo")
+    d.store(1080, 85, 260, 150, "Eventi", "event store")
+    d.box(1080, 420, 260, 120, "Policy", sub="decidono")
+    d.box(690, 420, 300, 120, "Agenti", "llm", "JSON in, JSON out")
+    d.arrow("M250,160 H332", label="popola", at=(291, 128), size=20)
+    d.arrow("M600,160 H682")
+    d.arrow("M990,160 H1072", label="emette", at=(1031, 128), size=20)
+    d.arrow("M1210,243 V412")
+    d.arrow("M1080,480 H998", label="comandi", at=(1039, 448), size=20)
+    d.arrow("M840,420 V228", "llm", "altri comandi", (840, 320), size=22)
+    d.arrow("M1340,160 C1480,160 1480,20 900,20 C520,20 470,40 470,77", "code", "nuovi eventi: si aggiorna la projection",
+            (900, 20), size=22)
+    d.legend(("code", "llm"))
+
+
 def architecture_units(d: Drawing) -> None:
     """2.11: each component of the architecture is a unit; the units run at once and land in dependency order."""
     code(d, 30, 40, ARCHITECTURE.split("\n"), 24, 44, "yaml")
@@ -279,8 +315,35 @@ def architecture_units(d: Drawing) -> None:
                     'FEATURE BRANCH</text>')
 
 
+def ab_test(d: Drawing) -> None:
+    """2.16: an A/B test: one node of the graph, two unclebob and martin cycles on two models, then the measures."""
+    d.box(30, 250, 280, 120, "round-count", sub="un nodo")
+    for y, model in ((110, "Opus"), (390, "Sonnet")):
+        d.heading(420, y - 25, model, "llm")
+        d.box(420, y, 300, 120, "unclebob", "llm", model)
+        d.box(810, y, 300, 120, "martin", "llm", model)
+        d.arrow(f"M310,310 C365,310 360,{y + 60} 412,{y + 60}", "code", dashed=True)
+        d.arrow(f"M720,{y + 60} H802", "llm")
+        d.arrow(f"M1110,{y + 60} C1165,{y + 60} 1160,310 1212,310", "llm")
+    d.box(1220, 250, 350, 120, "Confronto", sub="token, tempo, esito")
+    d.plate(800, 590, "stesso nodo, stesso input: cambia solo il modello", 24, INK["human"])
+    d.legend(("code", "llm"))
+
+
+def agent(d: Drawing) -> None:
+    """3.4: the agent row of 2.1 on its own, under the lines of its slide: all prompt, the code only infrastructure."""
+    d.height = 440
+    d.text(40, 50, "AGENT", 48, INK["human"], "start", DISPLAY)
+    d.shapes.append(f'<rect x="40" y="110" width="220" height="300" rx="8" fill="{INK["code"]}" fill-opacity="0.22" '
+                    f'stroke="{INK["code"]}" stroke-width="3" filter="url(#glow)"/>')
+    d.text(150, 260, "MCP", 56, INK["human"])
+    d.shapes.append(f'<rect x="270" y="110" width="1290" height="300" rx="8" fill="{INK["llm"]}" fill-opacity="0.22" '
+                    f'stroke="{INK["llm"]}" stroke-width="3" filter="url(#glow)"/>')
+    d.text(915, 260, "prompt", 56, INK["human"])
+
+
 def minime_agents(d: Drawing) -> None:
-    """2.9: minime, a coding agent where even the orchestrator is an LLM."""
+    """2.6: minime, a coding agent where even the orchestrator is an LLM; linus, which commits, is its only script."""
     d.box(30, 255, 230, 110, "Utente", "human")
     d.box(360, 235, 300, 150, "kent", "llm", "orchestratore")
     d.box(360, 40, 300, 110, "simon", "llm", "documenta")
@@ -298,6 +361,7 @@ def minime_agents(d: Drawing) -> None:
         y = 30 + index * 120
         d.box(1180, y, 380, 96, name, "llm", task)
         d.arrow(f"M660,310 C900,310 940,{y + 48} 1172,{y + 48}", "llm")
+    d.box(30, 60, 270, 110, "linus", sub="l'unico script")
     d.plate(920, 612, "tutto LLM, anche l'orchestratore", 24, INK["human"])
 
 
@@ -416,9 +480,13 @@ DIAGRAMS: dict[str, Callable[[Drawing], None]] = {
     "json-in-out": json_in_out,
     "specs": specs,
     "tdd": tdd,
+    "tdd-review": tdd_review,
     "event-sourcing": event_sourcing,
+    "beck-lifecycle": beck_lifecycle,
     "architecture-units": architecture_units,
     "minime-agents": minime_agents,
+    "ab-test": ab_test,
+    "agent": agent,
     "beck-flow": beck_flow,
     "code-mode": code_mode,
 }

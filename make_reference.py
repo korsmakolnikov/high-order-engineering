@@ -25,6 +25,7 @@ TITLE_BOX = (457200, 150000, 8229600, 960000)
 RULE_Y = 1150000
 BODY_BOX = (457200, 1250000, 8229600, 3300000)
 STRIP_TOP = 4640000
+CAPTION_HEIGHT = 1550000                   # the lines above the figure of a caption slide
 
 
 def line(shape_id: int, x1: int, y1: int, x2: int, y2: int, color: str, width: int, alpha: int,
@@ -158,6 +159,19 @@ def theme(xml: str) -> str:
     return re.sub(r'(<a:minorFont><a:latin typeface=")[^"]*', rf"\g<1>{BODY_FONT}", xml, count=1)
 
 
+def caption_layout(xml: str) -> str:
+    """Content with Caption, the layout pandoc gives a slide of text and a picture: the text on top, as on a content
+    slide, the picture below it, across the whole width."""
+    for kind in ('type="title"', 'type="body" sz="half" idx="2"', 'idx="1"'):
+        xml = re.sub(r'(<p:sp>(?:(?!</p:sp>).)*?<p:ph ' + re.escape(kind) + r'/>(?:(?!</p:sp>).)*?)'
+                     r'<a:bodyPr[^>]*?/>\s*<a:lstStyle>.*?</a:lstStyle>', r"\g<1><a:bodyPr/><a:lstStyle/>", xml, count=1,
+                     flags=re.DOTALL)
+    xml = placeholder_box(xml, 'type="title"', TITLE_BOX)
+    xml = placeholder_box(xml, 'type="body" sz="half" idx="2"', (BODY_BOX[0], BODY_BOX[1], BODY_BOX[2], CAPTION_HEIGHT))
+    figure_top = BODY_BOX[1] + CAPTION_HEIGHT
+    return placeholder_box(xml, 'idx="1"', (BODY_BOX[0], figure_top, BODY_BOX[2], STRIP_TOP - 90000 - figure_top))
+
+
 def layout_name(xml: str) -> str:
     found = re.search(r'<p:cSld name="([^"]*)"', xml)
     return found.group(1) if found else ""
@@ -178,6 +192,8 @@ def build(default: Path, reference: Path) -> None:
                     xml = full_grid_layout(xml, 'type="ctrTitle"', (685800, 600000, 7772400, 1600000),
                                            'type="subTitle"', (1371600, 2250000, 6400800, 950000), 3300000,
                                            3000, subtitle)
+                elif layout_name(xml) == "Content with Caption":
+                    xml = caption_layout(xml)
                 elif layout_name(xml) == "Section Header":
                     xml = full_grid_layout(xml, 'type="title"', (685800, 1300000, 7772400, 1400000),
                                            None, None, 3100000, 3600, subtitle)

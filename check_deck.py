@@ -58,6 +58,25 @@ def has_div(node: object, name: str) -> bool:
     return (node.get("t") == "Div" and name in node["c"][0][1]) or has_div(node.get("c"), name)
 
 
+def has_node(node: object, kind: str) -> bool:
+    if isinstance(node, list):
+        return any(has_node(child, kind) for child in node)
+    if not isinstance(node, dict):
+        return False
+    return node.get("t") == kind or has_node(node.get("c"), kind)
+
+
+def layout_of(level: int, body: list[object]) -> str:
+    if level == 1:
+        return "Section Header"
+    if has_div(body, "columns"):
+        return "Two Content"
+    text = [block for block in body if isinstance(block, dict) and block.get("t") != "Div"]
+    if has_node(text, "Image") and any(not has_node(block, "Image") for block in text):
+        return "Content with Caption"
+    return "Title and Content"
+
+
 def expected_slides(source: Path) -> tuple[list[Expected], dict[str, str]]:
     """The slides the source asks for (a level-1 heading is a section, a level-2 one a slide) and its metadata."""
     run = subprocess.run(["pandoc", "-t", "json", str(source)], check=True, capture_output=True, text=True,
@@ -72,7 +91,7 @@ def expected_slides(source: Path) -> tuple[list[Expected], dict[str, str]]:
             groups[-1][2].append(block)
     slides = [Expected("Title Slide", meta["title"], False)]
     for level, title, body in groups:
-        layout = "Section Header" if level == 1 else "Two Content" if has_div(body, "columns") else "Title and Content"
+        layout = layout_of(level, body)
         slides.append(Expected(layout, title, has_div(body, "notes")))
     return slides, meta
 
