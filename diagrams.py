@@ -374,7 +374,7 @@ def wrap(line: str, width: int) -> list[str]:
 
 def listing(source: Path, target: Path) -> None:
     """Draw a listing in one or two columns, at the largest size that fits the diagram's box."""
-    lang, *lines = source.read_text().rstrip("\n").split("\n")
+    lang, *lines = source.read_text(encoding="utf-8").rstrip("\n").split("\n")
     for size in range(28, 13, -1):
         for columns in (1, 2):
             width = int((WIDTH - 60 - (columns - 1) * 60) / columns / (size * MONO_WIDTH))
@@ -386,7 +386,7 @@ def listing(source: Path, target: Path) -> None:
                     x = 30 + column * (WIDTH - 60 + 60) / columns
                     chunk = wrapped[column * rows:(column + 1) * rows]
                     code(drawing, x, 20 + size * 0.7, chunk, size, size * 1.35, lang)
-                target.write_text(drawing.svg())
+                target.write_text(drawing.svg(), encoding="utf-8", newline="\n")
                 return
     raise ValueError(f"{source}: too long for a slide")
 
@@ -433,7 +433,7 @@ def main(args: list[str]) -> None:
     for name, draw in DIAGRAMS.items():
         drawing = Drawing()
         draw(drawing)
-        (out / f"{name}.svg").write_text(drawing.svg())
+        (out / f"{name}.svg").write_text(drawing.svg(), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

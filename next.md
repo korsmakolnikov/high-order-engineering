@@ -68,12 +68,21 @@ ha funzionato: i DSL" (they follow the double loop learning slide now).
 
 ## The build
 
-Needs `pandoc` (3.11 was used), `python3` (standard library only) and
-`rsvg-convert` (librsvg), for the diagrams. An
-office suite is needed only to look: `make install-onlyoffice` or
-`make install-libreoffice`, then `make open`. The look needs two fonts under
-the SIL Open Font License, Orbitron and Share Tech Mono: `make install-fonts`
-(the machine that presents needs them too).
+`build.py` builds everything, the same way on Linux, macOS and Windows; the
+Makefile only calls it. It needs Python 3.10 or later (standard library only),
+`pandoc` (3.11 was used) and an SVG renderer for the diagrams: `rsvg-convert`
+(librsvg), `resvg` or Inkscape, the first one on the PATH. The look needs two
+fonts under the SIL Open Font License, Orbitron and Share Tech Mono:
+`make install-fonts` (the machine that presents needs them too).
+
+* On Linux: `make install-fonts`, then `make open`; `make install-onlyoffice`
+  or `make install-libreoffice` if no office suite is installed.
+* On Windows, from the repository's folder:
+  `winget install JohnMacFarlane.Pandoc`; resvg from its releases
+  (https://github.com/linebender/resvg/releases, `resvg-win64.zip`), its
+  folder on the PATH; then `py build.py install-fonts` (for the current user,
+  no administrator needed) and `py build.py open`, which opens the deck with
+  the suite `.pptx` files open with. `py build.py check` checks it.
 
 * `menabo.md` is the source: `derive.py` turns it into `slides.md` (never
   edit `slides.md` by hand). A slide's `**Foto**` puts a picture of

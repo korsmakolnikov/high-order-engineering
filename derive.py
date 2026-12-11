@@ -50,8 +50,8 @@ def slide(block: str, listings: Path) -> list[str]:
     example = re.search(r"^\*\*Esempio\*\*.*?\n```(\w*)\n(.*?)\n```", block, re.S | re.M)
     if example:
         slug = "example-" + number.replace(".", "-")
-        (listings / f"{slug}.txt").write_text(f"{example.group(1)}\n{example.group(2)}\n")
-        out += [f"## {title}", "", f"![]({listings}/{slug}.png)", ""]
+        (listings / f"{slug}.txt").write_text(f"{example.group(1)}\n{example.group(2)}\n", encoding="utf-8", newline="\n")
+        out += [f"## {title}", "", f"![]({listings.as_posix()}/{slug}.png)", ""]
     return out
 
 
@@ -71,7 +71,7 @@ def derive(menabo: str, listings: Path) -> str:
 
 def main(menabo: str, slides: str, listings: str) -> None:
     Path(listings).mkdir(parents=True, exist_ok=True)
-    Path(slides).write_text(derive(Path(menabo).read_text(), Path(listings)))
+    Path(slides).write_text(derive(Path(menabo).read_text(encoding="utf-8"), Path(listings)), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

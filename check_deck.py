@@ -60,7 +60,8 @@ def has_div(node: object, name: str) -> bool:
 
 def expected_slides(source: Path) -> tuple[list[Expected], dict[str, str]]:
     """The slides the source asks for (a level-1 heading is a section, a level-2 one a slide) and its metadata."""
-    run = subprocess.run(["pandoc", "-t", "json", str(source)], check=True, capture_output=True, text=True)
+    run = subprocess.run(["pandoc", "-t", "json", str(source)], check=True, capture_output=True, text=True,
+                         encoding="utf-8")
     document = json.loads(run.stdout)
     meta = {key: plain(value) for key, value in document["meta"].items()}
     groups: list[tuple[int, str, list[object]]] = []
