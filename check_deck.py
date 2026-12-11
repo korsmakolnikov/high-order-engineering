@@ -1,27 +1,29 @@
-"""Check the built deck against its Markdown source: layouts, title slide, notes and text that fits its box.
+"""Check the built deck against its Markdown source: layouts, titles, notes and text that fits its box.
 
-Usage: check_deck.py SLIDES.md REFERENCE.pptx DECK.pptx
+Usage: check_deck.py SLIDES.md DECK.pptx
 
-The fit is an estimate from conservative average glyph widths: it needs no fonts and no renderer.
+A placeholder takes its box and its text style from its layout, or else from the slide master; the fit is an
+estimate from a conservative average glyph width of each font (measured on Italian text, capitals for the titles):
+it needs no fonts and no renderer.
 """
 
 import json
 import posixpath
-import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 EMU_PER_POINT = 12700
-GLYPH_WIDTH = {"Libre Baskerville": 0.58, "Bricolage Grotesque": 0.54, "Courier New": 0.6}
-LINE_HEIGHT = {"Libre Baskerville": 1.25, "Bricolage Grotesque": 1.25, "Courier New": 1.14}
+GLYPH_WIDTH = {"Orbitron": 0.68, "Share Tech Mono": 0.56, "Calibri": 0.52}   # in em
+LINE_HEIGHT = 1.2
+INSET = 91440         # the text box's margin, on each side, in EMU
+MASTER_TYPE = {"obj": "body", "subTitle": "body", "ctrTitle": "title"}   # where a placeholder inherits from
 
 
 @dataclass(frozen=True)
@@ -29,8 +31,6 @@ class Expected:
     layout: str
     title: str
     notes: bool
-    footer: str = ""
-    code: str = ""
 
 
 def plain(node: object) -> str:
@@ -45,29 +45,17 @@ def plain(node: object) -> str:
         return str(node["c"])
     if node.get("t") == "Code":
         return str(node["c"][1])
+    if node.get("t") == "Quoted":
+        return '"' + plain(node["c"][1]) + '"'
     return plain(node.get("c"))
 
 
-def code_blocks(node: object) -> list[str]:
-    """The code blocks below `node`."""
+def has_div(node: object, name: str) -> bool:
     if isinstance(node, list):
-        return [found for child in node for found in code_blocks(child)]
+        return any(has_div(child, name) for child in node)
     if not isinstance(node, dict):
-        return []
-    if node.get("t") == "CodeBlock":
-        return [str(node["c"][1])]
-    return code_blocks(node.get("c"))
-
-
-def divs(node: object, name: str) -> list[dict[str, Any]]:
-    """The Divs of class `name` below `node`."""
-    if isinstance(node, list):
-        return [found for child in node for found in divs(child, name)]
-    if not isinstance(node, dict):
-        return []
-    if node.get("t") == "Div" and name in node["c"][0][1]:
-        return [node]
-    return divs(node.get("c"), name)
+        return False
+    return (node.get("t") == "Div" and name in node["c"][0][1]) or has_div(node.get("c"), name)
 
 
 def expected_slides(source: Path) -> tuple[list[Expected], dict[str, str]]:
@@ -83,10 +71,8 @@ def expected_slides(source: Path) -> tuple[list[Expected], dict[str, str]]:
             groups[-1][2].append(block)
     slides = [Expected("Title Slide", meta["title"], False)]
     for level, title, body in groups:
-        columns = divs(body, "columns")
-        layout = "Section Header" if level == 1 else "Two Content" if columns else "Title and Content"
-        footer = plain([div["c"][1] for div in divs(body, "footer")])
-        slides.append(Expected(layout, title, bool(divs(body, "notes")), footer, "\n".join(code_blocks(body))))
+        layout = "Section Header" if level == 1 else "Two Content" if has_div(body, "columns") else "Title and Content"
+        slides.append(Expected(layout, title, has_div(body, "notes")))
     return slides, meta
 
 
@@ -107,19 +93,9 @@ class Deck:
 
     def slides(self) -> list[str]:
         """The slides, in the order of the presentation."""
-        targets = {relation.get("Id"): relation.get("Target", "") for relation in self.xml("ppt/_rels/presentation.xml.rels")}
+        targets = {r.get("Id"): r.get("Target", "") for r in self.xml("ppt/_rels/presentation.xml.rels")}
         ids = self.xml("ppt/presentation.xml").iter(f"{P}sldId")
         return [posixpath.join("ppt", targets[slide.get(f"{R}id")]) for slide in ids]
-
-    def layouts(self) -> dict[str, bytes]:
-        """The shape tree of each layout, by the layout's name."""
-        found = {}
-        for part in self.zip.namelist():
-            if re.fullmatch(r"ppt/slideLayouts/[^/]+\.xml", part):
-                content = self.xml(part).find(f"{P}cSld")
-                assert content is not None
-                found[content.get("name", "")] = ET.canonicalize(ET.tostring(content)).encode()
-        return found
 
 
 def placeholders(root: ET.Element) -> dict[tuple[str, str], ET.Element]:
@@ -130,6 +106,11 @@ def placeholders(root: ET.Element) -> dict[tuple[str, str], ET.Element]:
         if holder is not None:
             found[holder.get("type", "obj"), holder.get("idx", "0")] = shape
     return found
+
+
+def straight(words: str) -> str:
+    """The text with the typographic quotes pandoc writes made straight."""
+    return words.translate(str.maketrans("‘’“”", "''\"\""))
 
 
 def text(element: ET.Element) -> str:
@@ -148,73 +129,67 @@ def wrapped_lines(words: str, columns: int) -> int:
     return lines
 
 
-def lines(paragraph: ET.Element) -> list[str]:
-    """The lines of a paragraph, as its breaks divide it; the spaces that keep code's indentation are plain spaces."""
-    found = [""]
-    for element in paragraph.iter():
-        if element.tag == f"{A}br":
-            found.append("")
-        elif element.tag == f"{A}t":
-            found[-1] += (element.text or "").replace("\N{NO-BREAK SPACE}", " ")
-    return found
+@dataclass(frozen=True)
+class Box:
+    width: float    # points
+    height: float
+    size: float     # the text's size, in points
+    glyph: float    # the average width of a character, in points
+    left: float     # the paragraph's left margin, in points
+    before: float   # the space before a paragraph, as a fraction of the size
 
 
-def overflow(shape: ET.Element, layout_shape: ET.Element) -> str | None:
-    """Why the text of `shape` does not fit the box its layout gives it, if it does not."""
-    box = layout_shape.find(f"{P}spPr/{A}xfrm/{A}ext")
-    level = layout_shape.find(f"{P}txBody/{A}lstStyle/{A}lvl1pPr")
-    style = None if level is None else level.find(f"{A}defRPr")
-    if box is None or level is None or style is None:
-        return "its layout has no box or no text style"
-    inherited = style.find(f"{A}latin")
-    height = int(box.get("cy", "0")) / EMU_PER_POINT - 7.2
-    spacing = level.find(f"{A}spcBef/{A}spcPts")
-    before = int(spacing.get("val", "0")) / 100 if spacing is not None else 0
+def box(kind: str, layout_shape: ET.Element, master: ET.Element) -> Box | None:
+    """The box and the text style of a placeholder, from its layout or else from the master."""
+    holders = {k: shape for (k, _), shape in placeholders(master).items()}
+    inherited = holders.get(MASTER_TYPE.get(kind, kind))
+    extent = None
+    for shape in (layout_shape, inherited):
+        found = None if shape is None else shape.find(f"{P}spPr/{A}xfrm/{A}ext")
+        if found is not None and int(found.get("cx", "0")):
+            extent = found
+            break
+    family = MASTER_TYPE.get(kind, kind)
+    text_style = "titleStyle" if family == "title" else "bodyStyle" if family == "body" else "otherStyle"
+    style = master.find(f"{P}txStyles/{P}{text_style}/{A}lvl1pPr")
+    if extent is None or style is None:
+        return None
+    size, font = 0, "Calibri"
+    own = (shape.find(f"{P}txBody/{A}lstStyle/{A}lvl1pPr") for shape in (layout_shape, inherited) if shape is not None)
+    for level in (*own, style):
+        run = None if level is None else level.find(f"{A}defRPr")
+        if run is not None and run.get("sz"):
+            size = int(run.get("sz", "0"))
+            latin = run.find(f"{A}latin")
+            font = latin.get("typeface", font) if latin is not None else font
+            break
+    percent, points = style.find(f"{A}spcBef/{A}spcPct"), style.find(f"{A}spcBef/{A}spcPts")
+    before = (int(percent.get("val", "0")) / 100000 if percent is not None
+              else int(points.get("val", "0")) / 100 / (size / 100) if points is not None and size else 0)
+    return Box(int(extent.get("cx", "0")) / EMU_PER_POINT, int(extent.get("cy", "0")) / EMU_PER_POINT, size / 100,
+               size / 100 * GLYPH_WIDTH.get(font, max(GLYPH_WIDTH.values())),
+               int(style.get("marL", "0")) / EMU_PER_POINT, before)
+
+
+def overflow(shape: ET.Element, frame: Box) -> str | None:
+    """Why the text of `shape` does not fit its box, if it does not."""
+    columns = int((frame.width - 2 * INSET / EMU_PER_POINT - frame.left) / frame.glyph)
     used = 0.0
     for paragraph in shape.iter(f"{A}p"):
-        run = paragraph.find(f"{A}r/{A}rPr")
-        own = None if run is None else run.find(f"{A}latin")
-        code = run is not None and own is not None and own.get("typeface") == "Courier New"
-        size = int((run.get("sz") if run is not None else None) or style.get("sz", "0")) / 100
-        typeface = "Courier New" if code else inherited.get("typeface", "") if inherited is not None else ""
-        properties = paragraph.find(f"{A}pPr")
-        left = (properties.get("marL") if properties is not None else None) or level.get("marL", "0")
-        columns = int((int(box.get("cx", "0")) - 2 * 91425 - int(left)) / EMU_PER_POINT / (size * GLYPH_WIDTH[typeface]))
-        count = 0
-        for line in lines(paragraph):
-            longest = line if code else max(line.split(), key=len, default="")
-            if len(longest) > columns:
-                return f"{longest!r} is longer than a line of {columns} characters"
-            count += 1 if code else wrapped_lines(line, columns)
-        tallest = size
-        for line_break in paragraph.iter(f"{A}br"):  # a break is as tall as its own size, or as the style's
-            own_size = line_break.find(f"{A}rPr")
-            tallest = max(tallest, int((own_size.get("sz") if own_size is not None else None) or style.get("sz", "0")) / 100)
-        used += count * tallest * LINE_HEIGHT[typeface] + before
+        words = text(paragraph)
+        if not words.strip():
+            continue
+        longest = max(words.split(), key=len)
+        if len(longest) > columns:
+            return f"{longest!r} is longer than a line of {columns} characters"
+        used += wrapped_lines(words, columns) * frame.size * LINE_HEIGHT + frame.size * frame.before
+    height = frame.height - 2 * 3.6
     return f"about {used:.0f} pt of text in a box of {height:.0f} pt" if used > height else None
 
 
-def footer_problem(slide: ET.Element, wanted: str) -> str | None:
-    """Why the footer of a slide is not the line the source asks for, if it is not."""
-    shapes = [s for s in slide.iter(f"{P}sp") if s.find(f"{P}nvSpPr/{P}nvPr/{P}ph") is None]
-    if [text(shape) for shape in shapes] != ([wanted] if wanted else []):
-        return f"its footer is {[text(shape) for shape in shapes]}"
-    if not wanted:
-        return None
-    box, run = shapes[0].find(f"{P}spPr/{A}xfrm/{A}ext"), next(shapes[0].iter(f"{A}rPr"))
-    font = run.find(f"{A}latin")
-    if box is None or font is None:
-        return "its footer has no box or no font"
-    glyph = int(run.get("sz", "0")) / 100 * GLYPH_WIDTH[font.get("typeface", "")]
-    columns = int((int(box.get("cx", "0")) - 2 * 91425) / EMU_PER_POINT / glyph)
-    return f"its footer is longer than a line of {columns} characters" if len(wanted) > columns else None
-
-
-def check(source: Path, reference: Path, built: Path) -> list[str]:
+def check(source: Path, built: Path) -> list[str]:
     expected, meta = expected_slides(source)
     deck = Deck(built)
-    ours = Deck(reference).layouts()
-    theirs = deck.layouts()
     parts = deck.slides()
     errors = []
     if len(parts) != len(expected):
@@ -224,41 +199,35 @@ def check(source: Path, reference: Path, built: Path) -> list[str]:
         slide = deck.xml(part)
         layout_part = deck.related(part, "slideLayout")
         assert layout_part is not None
-        layout = deck.xml(layout_part)
+        master_part = deck.related(layout_part, "slideMaster")
+        assert master_part is not None
+        layout, master = deck.xml(layout_part), deck.xml(master_part)
         content = layout.find(f"{P}cSld")
-        assert content is not None
-        name = content.get("name", "")
+        name = "" if content is None else content.get("name", "")
         if name != want.layout:
             errors.append(f"{where}: layout {name!r} instead of {want.layout!r}")
-        if theirs[name] != ours.get(name):
-            errors.append(f"{where}: the layout {name!r} is not the template's")
         boxes = placeholders(slide)
         titles = [text(shape) for (kind, _), shape in boxes.items() if kind in ("title", "ctrTitle")]
-        if [title.replace("’", "'") for title in titles] != [want.title.replace("’", "'")]:
+        if [straight(title) for title in titles] != [straight(want.title)]:
             errors.append(f"{where}: its title is {titles}")
         if number == 1:
-            written = text(slide)
-            for key in ("author", "date"):
-                if meta[key] not in written:
-                    errors.append(f"{where}: the {key} is missing")
+            for field in ("author", "date"):
+                if meta[field] not in text(slide):
+                    errors.append(f"{where}: the {field} is missing")
         if want.notes and not deck.related(part, "notesSlide"):
             errors.append(f"{where}: its notes are missing")
-        content = [line for (kind, _), shape in boxes.items() if kind == "obj" for p in shape.iter(f"{A}p") for line in lines(p)]
-        if want.code and [line.rstrip() for line in want.code.split("\n")] != [line.rstrip() for line in content]:
-            errors.append(f"{where}: its code is not the source's")
-        if reason := footer_problem(slide, want.footer):
-            errors.append(f"{where}: {reason}")
         layout_boxes = placeholders(layout)
         for key, shape in boxes.items():
-            if key not in layout_boxes:
-                errors.append(f"{where}: its layout has no placeholder {key}")
-            elif reason := overflow(shape, layout_boxes[key]):
+            frame = box(key[0], layout_boxes[key], master) if key in layout_boxes else None
+            if frame is None:
+                errors.append(f"{where}: no box for the placeholder {key}")
+            elif reason := overflow(shape, frame):
                 errors.append(f"{where}: the {key[0]} overflows: {reason}")
     return errors
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
     problems = check(*(Path(argument) for argument in sys.argv[1:]))
     for problem in problems:

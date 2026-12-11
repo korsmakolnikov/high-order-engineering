@@ -1,0 +1,78 @@
+"""Derive the slides from the menabò: its titles, its Slide lines, its Note points, its pictures and its examples.
+
+Usage: derive.py MENABO.md SLIDES.md LISTINGS_DIR
+
+A slide of the menabò is a `## N.M Title` section with these parts, each opening a paragraph:
+
+* `**Slide**`, then the lines on the slide;
+* `**Note**`, then the speaker's points;
+* `**Foto**: images/x.jpg`, a picture beside the lines (the slide gets two columns);
+* `**Schema**: name`, a diagram of diagrams.py, on a slide of its own after this one (more than one is allowed);
+  in a section with no `**Slide**`, the first diagram is the section's own slide, with its title and its notes;
+* `**Esempio**`, then a fenced block: its text drawn as a listing, on a slide of its own after this one.
+
+The `## Titolo del talk` section gives the title (`**Slide**: title`) and the authors (`**Autori**`, one point each).
+Anything else (`**Da fare**`, `**Fonti**`) stays in the menabò. Each listing's text is written to LISTINGS_DIR as
+`<slug>.txt`, its language on the first line.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+DATE = "dicembre 2026"
+
+
+def part(block: str, name: str) -> str:
+    """The paragraphs after `**name**`, up to the next part."""
+    found = re.search(rf"^\*\*{name}\*\*\n\n(.*?)(?=\n\n\*\*|\Z)", block, re.S | re.M)
+    return found.group(1).strip() if found else ""
+
+
+def field(block: str, name: str) -> list[str]:
+    """The values of every `**name**: value` line."""
+    return re.findall(rf"^\*\*{name}\*\*: *(\S+)", block, re.M)
+
+
+def slide(block: str, listings: Path) -> list[str]:
+    number, title = re.match(r"## (\d+\.\d+) (.*)", block).groups()  # type: ignore[union-attr]
+    lines, notes = part(block, "Slide"), part(block, "Note")
+    pictures = field(block, "Foto")
+    if pictures:
+        lines = "\n".join([":::::: columns", "::: column", lines, ":::", "::: column",
+                           *(f"![]({picture})" for picture in pictures), ":::", "::::::"])
+    schemas = field(block, "Schema")
+    if not lines and schemas:
+        lines = f"![](build/diagrams/{schemas.pop(0)}.png)"
+    out = [f"## {title}", "", lines, "", "::: notes", notes, ":::", ""]
+    for name in schemas:
+        out += [f"## {title}", "", f"![](build/diagrams/{name}.png)", ""]
+    example = re.search(r"^\*\*Esempio\*\*.*?\n```(\w*)\n(.*?)\n```", block, re.S | re.M)
+    if example:
+        slug = "example-" + number.replace(".", "-")
+        (listings / f"{slug}.txt").write_text(f"{example.group(1)}\n{example.group(2)}\n")
+        out += [f"## {title}", "", f"![]({listings}/{slug}.png)", ""]
+    return out
+
+
+def derive(menabo: str, listings: Path) -> str:
+    front = re.search(r"^## Titolo del talk\n(.*?)(?=\n---|\n#)", menabo, re.S | re.M).group(1)  # type: ignore[union-attr]
+    title = re.search(r"^\*\*Slide\*\*: (.*)", front, re.M).group(1)  # type: ignore[union-attr]
+    authors = [f'  - "{author}"' for author in re.findall(r"^- (.*)", part(front, "Autori"), re.M)]
+    out = ["---", f'title: "{title}"', "author:", *authors, f'date: "{DATE}"', "lang: it-IT", "---", ""]
+    for block in re.split(r"\n(?=# |## )", menabo):
+        block = re.sub(r"\n---\s*$", "", block.rstrip())
+        if block.startswith("# ") and not block.startswith("# Menabò"):
+            out += ["# " + re.sub(r"^Parte \d+\. ", "", block.splitlines()[0][2:]), ""]
+        elif re.match(r"## \d+\.\d+ ", block):
+            out += slide(block, listings)
+    return "\n".join(out).rstrip() + "\n"
+
+
+def main(menabo: str, slides: str, listings: str) -> None:
+    Path(listings).mkdir(parents=True, exist_ok=True)
+    Path(slides).write_text(derive(Path(menabo).read_text(), Path(listings)))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
