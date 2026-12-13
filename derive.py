@@ -6,7 +6,8 @@ A slide of the menabò is a `## N.M Title` section with these parts, each openin
 
 * `**Slide**`, then the lines on the slide;
 * `**Note**`, then the speaker's points;
-* `**Foto**: images/x.jpg`, a picture beside the lines (the slide gets two columns);
+* `**Colonna**`, then the lines of a second column, beside those of `**Slide**`;
+* `**Foto**: images/x.jpg`, a picture beside the lines (the slide gets two columns), or alone under the title;
 * `**Schema**: name`, a diagram of diagrams.py, on a slide of its own after this one (more than one is allowed);
   in a section with no `**Slide**`, the first picture (diagram or example) is the section's own slide, with its notes;
 * `**Figura**: name`, a diagram of diagrams.py under the lines, on the same slide;
@@ -38,8 +39,13 @@ def field(block: str, name: str) -> list[str]:
 def slide(block: str, listings: Path) -> list[str]:
     number, title = re.match(r"## (\d+\.\d+) (.*)", block).groups()  # type: ignore[union-attr]
     lines, notes = part(block, "Slide"), part(block, "Note")
+    column = part(block, "Colonna")
+    if column:
+        lines = "\n".join([":::::: columns", "::: column", lines, ":::", "::: column", column, ":::", "::::::"])
     pictures = field(block, "Foto")
-    if pictures:
+    if pictures and not lines:
+        lines = "\n\n".join(f"![]({picture})" for picture in pictures)
+    elif pictures:
         lines = "\n".join([":::::: columns", "::: column", lines, ":::", "::: column",
                            *(f"![]({picture})" for picture in pictures), ":::", "::::::"])
     for name in field(block, "Figura"):
