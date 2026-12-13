@@ -80,7 +80,7 @@ Chiude la bonus track.
 - Il paradosso delle spille: una macchina raddoppia la produttività. Invece di
   lavorare tutti la metà, metà dei lavoratori resta senza lavoro e l'altra metà
   continua a lavorare troppo.
-- Il problema dell'efficienza: È il classico "la mia macchina inquina poco":
+- Il problema dell'efficienza: è il classico "la mia macchina inquina poco":
   distrae dal problema vero, che la mia macchina è una, più le altre centomila
   del quartiere
 
@@ -151,7 +151,7 @@ Chiude la bonus track.
 - Le fitness function
 - Il primo DSL: l'ADL di Neal Ford e Mark Richards, come base dati per la
   struttura del codice. L'architettura è una gerarchia di componenti, con le
-  asserzioni sulle dipendenze. 
+  asserzioni sulle dipendenze.
 - Aggiungo l'orchestratore
 - Ford fa reverse engineering dei brownfield
 
@@ -171,7 +171,7 @@ ASSERT(actors has NO DEPENDENCY on cli)
 
 ## 2.5 Il dominio come dato
 
-**Esempio** 
+**Esempio**
 
 ```yaml
 spec: 2
@@ -248,8 +248,6 @@ properties:
 - Consistenza
 - Ma lento e costoso
 
-**Note**
-
 ## 2.9 Un approccio deterministico
 
 **Slide**
@@ -301,7 +299,7 @@ properties:
   rieseguibilità: event sourcing, un pattern ben noto nel lavoro di tutti i
   giorni.
 - Tutto passa da beck, il sistema deterministico: gli eventi sono l'unica fonte
-  di verità. 
+  di verità.
 - Anche i crash diventano eventi.
 - L'agente di audit legge gli eventi per capire i problemi al volo.
 - Ogni prompt si può rieseguire più volte, e misurarne il consumo nel
@@ -359,10 +357,10 @@ properties:
 
 **Note**
 
-- Non un agente ma un modello 
+- Non un agente ma un modello
 - Limite teorico
-- contro il mio workflow 
-- dai non ottimizzati
+- contro il mio workflow
+- dati non ottimizzati
 - Le applicazioni di controllo, rifatte con beck e confrontate con il vecchio
   workflow: hello world costa il 7 % dei token, ping/pong fra il 31 e il 44 %.
   Un risparmio dal 56 al 93 %.
