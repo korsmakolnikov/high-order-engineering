@@ -9,27 +9,6 @@ lang: it-IT
 
 # Come ti odio, AI
 
-## Storia di una fotografia
-
-- Come faceva Eugene Smith? 
-- Sul web una pletora di informazioni sbagliate e io lo chiedo all'AI
-- Così ti supero un bias
-
-::: notes
-- Sono un fotografo: solo analogico e, per scelta, solo bianco e nero.
-- Quest'anno è nato mio figlio. Durante la gravidanza capisco di avere un
-  problema: la pellicola rende poco quando la luce manca davvero.
-- Come avere foto "vere", materiche, nella luce fioca dell'ospedale?
-- Come fotografare mio figlio che dorme nel suo primo giorno di vita?
-- Come faceva W. Eugene Smith a fotografare con pochissima luce, senza luce
-  artificiale?
-- Decido di chiedere all'AI: comincia una delle collaborazioni più grandi della
-  mia vita.
-- Abbiamo discusso l'attrezzatura, la formulazione chimica degli sviluppi, la
-  scelta delle pellicole: per tutta la mia fotografia.
-- Non mi ha solo aiutato con le foto di mio figlio.
-:::
-
 ## L'AI vs internet: 1 a 0
 
 - L'ordine di chi impara
@@ -341,17 +320,28 @@ lang: it-IT
 
 ## Non un grande LLM: un grande sistema
 
+:::::: columns
+::: column
 - Token: dal 56 al 93 % in meno
+- Tempo: dal 32 all'83 % in meno
 - Meno, con la complessità
+:::
+::: column
 - Replayability
 - Parallelismo
 - A/B testing
 - Auditability
+- Durability
+- Loopability
+:::
+::::::
 
 ::: notes
 - Le applicazioni di controllo, rifatte con beck e confrontate con il vecchio
   workflow: hello world costa il 7 % dei token, ping/pong fra il 31 e il 44 %.
   Un risparmio dal 56 al 93 %.
+- Il tempo attivo: hello world il 17 % di minime (4,6 minuti contro 26,7),
+  ping/pong fra il 53 e il 68 % (da 29,5 a 39,0 minuti contro 56,1).
 - Il risparmio cala con la complessità, ma resta significativo.
 - I numeri sono onesti: contro il proprio workflow precedente, con i run
   falliti archiviati, corretti e rifatti da zero.
@@ -363,6 +353,7 @@ lang: it-IT
 ## Strade diverse, stesse conclusioni
 
 - Uber, Anthropic, beck
+- Durable agents by Martin Fowler
 - Meno contesto, più codice o (Code Mode)
 
 ::: notes
@@ -394,11 +385,13 @@ lang: it-IT
 
 # Takeaways
 
-## Uno
+## Takeaways
 
-- Guardrails: test, di ogni tipo (PBTs, Fitness Function, Unit, Integration, e2e, Metodi Formali)
-- Misure misure misure: observability first!
-- Code Mode
+1. Code mode e Guardrails
+2. Modello o agente?
+3. Non chiedete cosa può fare un modello per voi, ma cosa voi potete fare per il modello
+4. Security e consistency sul layer dei tool
+5. Double loops
 
 ::: notes
 - Vincola l'agente con i test, e verifica il ciclo con il codice.
@@ -406,25 +399,9 @@ lang: it-IT
   sensazioni, dicono se un cambiamento migliora.
 - Prima il deterministico: l'LLM riempie i buchi. Il code mode è l'artista
   precedentemente noto come KISS.
-:::
-
-## Due
-
-- I/O strutturato
-- Approccio zero tools
-
-::: notes
 - Tratta gli agenti come funzioni: I/O strutturato, validato da uno schema.
-- Zero tool: le azioni passano al codice, che interpreta l'output con più
+- Meglio zero tools: le azioni passano al codice, che interpreta l'output con più
   garanzie di sicurezza.
-:::
-
-## Tre
-
-- Double loop sui prompt
-- Double loop sul codice
-
-::: notes
 - Double loop learning: correggi la regola, non solo l'errore.
 - Non scrivere prompt: falli distillare da un agente di front-end, con cui si
   dialoga (in minime, kent).
@@ -436,8 +413,7 @@ lang: it-IT
 
 ## Tutto prompt è un antipattern?
 
-- Applicazione più agentica possibile: un antipattern
-- se l'applicazione è anemica: code smell
+
 
 ![](build/diagrams/agent.png)
 
@@ -452,13 +428,11 @@ lang: it-IT
 
 # Bonus track
 
-## Fotografo, fabbro, falegname
+## Un caso per un MCP
 
-- Claude e FreeCAD
-- Dal progetto all'ordine
+![](images/freecad-scaffale.png)
 
 ::: notes
-- Non è l'inizio di una barzelletta.
 - Claude, collegato a un server MCP che espone l'API di FreeCAD, ha progettato
   uno scaffale, dei supporti per le ringhiere e un'impugnatura su misura per
   una macchina fotografica pesante.

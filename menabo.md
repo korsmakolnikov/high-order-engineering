@@ -5,12 +5,13 @@ presentatore, non al pubblico: un titolo e due o tre righe brevissime, la
 traccia. Tutto il resto va nelle note, a punti. Ogni slide ha tre parti:
 
 * **Slide**: le righe che compaiono, al massimo tre, poche parole ciascuna;
+* **Colonna**: le righe di una seconda colonna, accanto a quelle di **Slide**;
 * **Note**: i punti da dire, che finiscono nelle note del presentatore;
 * **Da fare**: ciò che manca o va verificato (non finisce nelle slide).
 
 E, se servono:
 
-* **Foto**: un'immagine accanto alle righe (`images/`);
+* **Foto**: un'immagine accanto alle righe (`images/`), o da sola sotto il titolo;
 * **Schema**: uno schema di `diagrams.py`, in una slide a sé dopo questa (una
   sezione senza **Slide** ha lo schema come corpo, con titolo e note propri);
 * **Figura**: uno schema di `diagrams.py` sotto le righe, nella stessa slide;
@@ -49,32 +50,7 @@ Chiude la bonus track.
 
 # Parte 1. Come ti odio, AI
 
-## 1.1 Storia di una fotografia
-
-**Slide**
-
-- Come faceva Eugene Smith? 
-- Sul web una pletora di informazioni sbagliate e io lo chiedo all'AI
-- Così ti supero un bias
-
-**Note**
-
-- Sono un fotografo: solo analogico e, per scelta, solo bianco e nero.
-- Quest'anno è nato mio figlio. Durante la gravidanza capisco di avere un
-  problema: la pellicola rende poco quando la luce manca davvero.
-- Come avere foto "vere", materiche, nella luce fioca dell'ospedale?
-- Come fotografare mio figlio che dorme nel suo primo giorno di vita?
-- Come faceva W. Eugene Smith a fotografare con pochissima luce, senza luce
-  artificiale?
-- Decido di chiedere all'AI: comincia una delle collaborazioni più grandi della
-  mia vita.
-- Abbiamo discusso l'attrezzatura, la formulazione chimica degli sviluppi, la
-  scelta delle pellicole: per tutta la mia fotografia.
-- Non mi ha solo aiutato con le foto di mio figlio.
-
-**Da fare**: una foto di W. Eugene Smith, quella del funerale spagnolo
-
-## 1.2 L'AI vs internet: 1 a 0
+## 1.1 L'AI vs internet: 1 a 0
 
 **Slide**
 
@@ -91,7 +67,7 @@ Chiude la bonus track.
 - Il limite: raccoglierle tutte. Quando cerca per te, decide lei cosa
   includere.
 
-## 1.3 Elogio dell'ozio
+## 1.2 Elogio dell'ozio
 
 **Slide**
 
@@ -443,17 +419,25 @@ properties:
 **Slide**
 
 - Token: dal 56 al 93 % in meno
+- Tempo: dal 32 all'83 % in meno
 - Meno, con la complessità
+
+**Colonna**
+
 - Replayability
 - Parallelismo
 - A/B testing
 - Auditability
+- Durability
+- Loopability
 
 **Note**
 
 - Le applicazioni di controllo, rifatte con beck e confrontate con il vecchio
   workflow: hello world costa il 7 % dei token, ping/pong fra il 31 e il 44 %.
   Un risparmio dal 56 al 93 %.
+- Il tempo attivo: hello world il 17 % di minime (4,6 minuti contro 26,7),
+  ping/pong fra il 53 e il 68 % (da 29,5 a 39,0 minuti contro 56,1).
 - Il risparmio cala con la complessità, ma resta significativo.
 - I numeri sono onesti: contro il proprio workflow precedente, con i run
   falliti archiviati, corretti e rifatti da zero.
@@ -463,7 +447,9 @@ properties:
 
 **Fonti**: le misure sono dei run del 6 dicembre 2026, branch `write_model`
 (non ancora mergiato), `docs/benchmark.md`: hello 7,1 %; ping/pong 31,4 %,
-44,5 %, 36,0 % e 44,3 % dei token di minime, in run successivi. Paddles e
+44,5 %, 36,0 % e 44,3 % dei token di minime, in run successivi; il tempo
+attivo (la somma degli intervalli fra record consecutivi, senza le pause oltre
+i 3 minuti) hello 17,2 %, ping/pong 52,5 %, 69,6 %, 60,6 % e 68,0 %. Paddles e
 alien-attack non sono ancora stati rifatti su questo branch (nei rerun
 precedenti: 14 % e 70 %).
 
@@ -472,6 +458,7 @@ precedenti: 14 % e 70 %).
 **Slide**
 
 - Uber, Anthropic, beck
+- Durable agents by Martin Fowler
 - Meno contesto, più codice o (Code Mode)
 
 **Note**
@@ -505,13 +492,15 @@ precedenti: 14 % e 70 %).
 
 # Parte 3. Takeaways
 
-## 3.1 Uno
+## 3.1 Takeaways
 
 **Slide**
 
-- Guardrails: test, di ogni tipo (PBTs, Fitness Function, Unit, Integration, e2e, Metodi Formali)
-- Misure misure misure: observability first!
-- Code Mode
+1. Code mode e Guardrails
+2. Modello o agente?
+3. Non chiedete cosa può fare un modello per voi, ma cosa voi potete fare per il modello
+4. Security e consistency sul layer dei tool
+5. Double loops
 
 **Note**
 
@@ -520,29 +509,9 @@ precedenti: 14 % e 70 %).
   sensazioni, dicono se un cambiamento migliora.
 - Prima il deterministico: l'LLM riempie i buchi. Il code mode è l'artista
   precedentemente noto come KISS.
-
-## 3.2 Due
-
-**Slide**
-
-- I/O strutturato
-- Approccio zero tools
-
-**Note**
-
 - Tratta gli agenti come funzioni: I/O strutturato, validato da uno schema.
-- Zero tool: le azioni passano al codice, che interpreta l'output con più
+- Meglio zero tools: le azioni passano al codice, che interpreta l'output con più
   garanzie di sicurezza.
-
-## 3.3 Tre
-
-**Slide**
-
-- Double loop sui prompt
-- Double loop sul codice
-
-**Note**
-
 - Double loop learning: correggi la regola, non solo l'errore.
 - Non scrivere prompt: falli distillare da un agente di front-end, con cui si
   dialoga (in minime, kent).
@@ -551,12 +520,7 @@ precedenti: 14 % e 70 %).
 - Il metodo conta più del modello: la domanda non è quale modello rende
   meglio, ma come far rendere tutti i modelli allo stesso modo.
 
-## 3.4 Tutto prompt è un antipattern?
-
-**Slide**
-
-- Applicazione più agentica possibile: un antipattern
-- se l'applicazione è anemica: code smell
+## 3.2 Tutto prompt è un antipattern?
 
 **Figura**: agent
 
@@ -571,16 +535,10 @@ precedenti: 14 % e 70 %).
 
 # Bonus track
 
-## 4.1 Fotografo, fabbro, falegname
-
-**Slide**
-
-- Claude e FreeCAD
-- Dal progetto all'ordine
+## 4.1 Un caso per un MCP
 
 **Note**
 
-- Non è l'inizio di una barzelletta.
 - Claude, collegato a un server MCP che espone l'API di FreeCAD, ha progettato
   uno scaffale, dei supporti per le ringhiere e un'impugnatura su misura per
   una macchina fotografica pesante.
@@ -590,7 +548,7 @@ precedenti: 14 % e 70 %).
 - Per i supporti delle ringhiere, il costo è sceso di mille euro rispetto al
   progetto iniziale di un geometra.
 
-**da fare**: screenshot del workflow aperto
+**Foto**: images/freecad-scaffale.png
 
 ---
 
