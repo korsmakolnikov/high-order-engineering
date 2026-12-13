@@ -44,8 +44,6 @@ Chiude la bonus track.
 - Federico Caprari (github.com/korsmakolnikov)
 - Filippo Minutella (github.com/minu7)
 
-**Da fare**: la data del talk.
-
 ---
 
 # Parte 1. Come ti odio, AI
@@ -62,8 +60,6 @@ Chiude la bonus track.
 - L'AI è un nuovo veicolo di diffusione della conoscenza.
 - Batte internet 1 a 0: le informazioni arrivano nell'ordine in cui vanno
   consumate, non in quello deciso da chi le pubblica.
-- Così i tempi di ricerca si azzerano, al netto della raccolta delle
-  informazioni.
 - Il limite: raccoglierle tutte. Quando cerca per te, decide lei cosa
   includere.
 
@@ -84,20 +80,9 @@ Chiude la bonus track.
 - Il paradosso delle spille: una macchina raddoppia la produttività. Invece di
   lavorare tutti la metà, metà dei lavoratori resta senza lavoro e l'altra metà
   continua a lavorare troppo.
-- Il tempo libero non lo regala la tecnologia: è una scelta su come
-  distribuire il lavoro.
-- Quell'epoca non si è mai realizzata: la produttività è cresciuta enormemente,
-  l'orario di lavoro molto meno. Si passa quasi tutto il tempo a lavorare, non a
-  vivere.
-- Con gli LLM ne abbiamo di nuovo l'occasione. Un detto dei cristiani
-  americani: "Siamo tutti pastori". Come verrà usata questa tecnologia dipende
-  anche dal contributo degli ingegneri.
-- Il costo non è trascurabile. Prima degli LLM l'impatto energetico del
-  software era percepito come tale: poche tecnologie energeticamente intensive,
-  usate da pochi (le big tech, qualche blockchain).
-- È il classico "la mia macchina inquina poco": distrae dal problema vero, che
-  la mia macchina è una, più le altre centomila del quartiere. Con gli LLM il
-  problema è di massa.
+- Il problema dell'efficienza: È il classico "la mia macchina inquina poco":
+  distrae dal problema vero, che la mia macchina è una, più le altre centomila
+  del quartiere
 
 **Foto**: images/russell-1954.jpg
 
@@ -140,12 +125,8 @@ Chiude la bonus track.
 - Le tre leggi del TDD di Robert C. Martin: niente codice di produzione senza
   un test che fallisce; del test, solo quanto basta a fallire (non compilare è
   fallire); del codice, solo quanto basta a passare.
-- Per un agente sono un recinto: a ogni passo un solo test rosso, e l'output
-  si verifica contro quel test.
 - Molti fanno scrivere i test agli agenti; pochi verificano il ciclo.
-- La prima versione di minime: unclebob scrive il test e lo esegue da sé;
-  linus, un comando deterministico, fa solo il commit. Il rosso e il verde
-  sono la parola dell'agente.
+- Linus argina le unclebob che bara
 - Il blu: martin rifà l'unità e la consegna come fixup, con gli stessi test.
 
 **Schema**: tdd
@@ -160,8 +141,6 @@ Chiude la bonus track.
 - martin fa la review di quel commit: principi SOLID, time complexity,
   idiomaticità del codice. L'utente fa la sua e manda le correzioni, che
   unclebob applica come fixup.
-- Il ciclo è ancora la parola degli agenti, controllata a posteriori: in beck
-  il rosso e il verde li verifica il codice, su un'esecuzione dei test fresca.
 
 **Schema**: tdd-review
 
@@ -169,21 +148,12 @@ Chiude la bonus track.
 
 **Note**
 
-- Dall'ADL alla spec
 - Le fitness function
 - Il primo DSL: l'ADL di Neal Ford e Mark Richards, come base dati per la
-  struttura del codice.
-- Un agente di front-end intervista l'utente per delimitare l'area d'impatto,
-  poi ricava l'architettura dal brownfield, o aiuta a scriverla.
-- L'architettura è una gerarchia di componenti, con le asserzioni sulle
-  dipendenze.
-- Un agente, ford, ne ricava lo scaffold e le fitness function di base, che
-  consolidano l'architettura definita.
-- Fondamentale nel brownfield: non si costruisce un bounded context nuovo, si
-  lavora su bounded context esistenti, di altri team.
-- Poi l'ADL è stato sostituito da una "spec" dell'architettura, con le stesse
-  caratteristiche della domain spec: in particolare un id univoco per ogni
-  nodo, che i test e gli agenti citano.
+  struttura del codice. L'architettura è una gerarchia di componenti, con le
+  asserzioni sulle dipendenze. 
+- Aggiungo l'orchestratore
+- Ford fa reverse engineering dei brownfield
 
 **Esempio**: l'ADL di ping/pong, scritto da ford per minime.
 
@@ -250,11 +220,7 @@ properties:
   di singoli progetti.
 - L'agente hughes (da John Hughes, coautore di QuickCheck) aiuta a ricavare le
   invarianti e le proprietà del dominio.
-- Di questi agenti solo ford scrive codice, e solo le fitness function: in una
-  sola cartella, perché i test architetturali stanno in una cartella
-  dedicata in ogni applicazione.
-- Insieme, le due spec automatizzano il lavoro di chi scrive il codice: la
-  struttura dice dove testare, invarianti e proprietà dicono cosa.
+- I DSL sono l'input per unclebob
 
 ## 2.6 Minime
 
@@ -269,12 +235,7 @@ properties:
 - L'esempio classico è il termostato: accendere il riscaldamento sotto i 20
   gradi è un anello solo; chiedersi se 20 gradi sono la temperatura giusta è il
   secondo.
-- Applicato agli agenti: un agente controlla ogni turno degli altri e registra
-  le violazioni delle loro regole.
-- Un secondo agente ne ricava le modifiche ai file degli agenti; l'utente le
-  approva, e il run successivo parte dalle regole nuove.
-- Un errore che si ripete non si corregge a mano ogni volta: si corregge
-  l'istruzione che lo produce.
+- Si applica agli agenti affinché si correggano da soli
 
 **Schema**: double-loop
 
@@ -283,21 +244,11 @@ properties:
 **Slide**
 
 - PR in completa autonomia
+- Ottima qualità
+- Consistenza
 - Ma lento e costoso
 
 **Note**
-
-- Il coding agent, raffinato nel tempo, diventa complesso.
-- Apre e chiude una PR quasi da solo; in review i colleghi non distinguono il
-  codice dell'agente da quello di una persona.
-- Il prezzo: è lento, e fuori dal lavoro il costo in token si rivela molto
-  alto.
-- Si applica lo stesso pattern: cosa del problema si risolve in modo
-  deterministico?
-- La risposta: via la fase blu del TDD, una review per componente, e via
-  l'orchestratore LLM.
-- Resta un agente di front-end, l'interfaccia verso un server che accetta
-  comandi deterministici: beck.
 
 ## 2.9 Un approccio deterministico
 
@@ -305,17 +256,11 @@ properties:
 
 - Ridurre il più possibile a un problema deterministico
 - Ridurre il contesto per limitare i consumi e la complessità
-- L'LLM fa il resto
+- L'LLM dove serve davvero
 
 **Note**
 
-- La prima intuizione: imporre al coding agent il TDD, le tre leggi di Uncle
-  Bob.
-- La seconda, dopo un hackathon interno: ridurre il problema il più possibile a
-  un problema deterministico, e riempire i buchi con un LLM.
-- Chi corregge i problemi modificando i prompt a mano ci passa il tempo.
-- Con il double loop learning i prompt migliorano da soli, con
-  un intervento umano minimo: resta il tempo per ragionare.
+- hackathon
 
 ## 2.10 CODE MODE: La mia versione
 
@@ -323,36 +268,25 @@ properties:
 
 **Note**
 
-- Il pattern di base: un evento lo gestisce prima il codice deterministico;
-  quando non basta passa a un agente piccolo (Haiku), e solo per ultimo
-  all'utente.
+- Pattern noto
 - È il "code mode": il codice legge tutto, all'LLM arriva solo ciò che serve.
 - Un esempio: l'output dei test. L'agente non lo legge mai: beck legge il
   report XML (JUnit) con un parser deterministico e gli passa un summary JSON,
   `ALL_OK` o i soli test che falliscono.
 - Se il report manca, un piccolo agente (Haiku) riassume l'output; nei pilot
   non è mai servito.
-- Lo stesso pattern torna nella parte 3, con il code mode di Uber.
 
 ## 2.11 JSON in, JSON out, agenti puri
 
 **Note**
 
-- Un LLM come funzione pura
-- I/O validato da uno schema
+- Un agente come funzione pura
 - Contesti ridotti, più efficienza e più efficacia
-- La differenza più grande: dati strutturati al posto della prosa.
-- In produzione ci sono già casi con input e output strutturati in JSON.
 - Ogni messaggio si valida con un JSON Schema; se è sbagliato torna all'agente
   che l'ha prodotto.
-- L'esperienza dice che gli LLM gestiscono meglio un input strutturato, e un
-  output strutturato è più facile da gestire per chi lo riceve.
 - Ogni agente riceve solo la fetta del problema che gli serve, e non tiene
   stato fra un turno e l'altro.
-- La versione estrema: zero tool. Le azioni passano al layer applicativo, che
-  interpreta l'output con più garanzie di sicurezza.
-- Un LLM diventa una funzione pura: entra JSON, esce JSON, frutto di una
-  decisione.
+- zero tools
 
 **Schema**: json-in-out
 
@@ -360,15 +294,16 @@ properties:
 
 **Note**
 
-- Si passa a un vero database: le spec restano, ma come input iniziale.
+- Si passa a un vero database: le spec restano, tra un'iterazione e l'altra
 - L'agente di front-end aiuta a ricavarle, e da lì si popola un database
   locale.
 - Per analizzare i crash, e per i benchmark e gli A/B test, serve la
   rieseguibilità: event sourcing, un pattern ben noto nel lavoro di tutti i
   giorni.
 - Tutto passa da beck, il sistema deterministico: gli eventi sono l'unica fonte
-  di verità. Anche i crash diventano eventi.
-- L'agente di front-end legge gli eventi per capire i problemi al volo.
+  di verità. 
+- Anche i crash diventano eventi.
+- L'agente di audit legge gli eventi per capire i problemi al volo.
 - Ogni prompt si può rieseguire più volte, e misurarne il consumo nel
   dettaglio: benchmark e A/B test sugli agenti, non a sensazione.
 - L'unica proiezione è un grafo, scomposto in tabelle, da cui nasce l'input
@@ -393,11 +328,6 @@ properties:
   ridotto.
 - Il grafo non riduce solo il contesto: il lavoro per nodo è parallelizzabile,
   e gli agenti partono in parallelo. Senza grafo non si può fare.
-- Anche Uber ci è arrivata: un grafo dell'organizzazione e dell'operatività
-  (servizi, dipendenze, proprietari, convenzioni) permette agli agenti la
-  discovery, invece di leggere infrastruttura, database e codice.
-- Uber non ha detto come tiene il grafo in sync con l'organizzazione; qui lo
-  tiene in sync l'orchestratore, a ogni commit.
 
 **Schema**: architecture-units
 
@@ -407,10 +337,6 @@ properties:
 
 - Lo stesso nodo del grafo, lo stesso input, due cicli unclebob e martin in
   parallelo: uno su Opus, l'altro su Sonnet.
-- Gli eventi misurano token, tempo ed esito di ciascuno: si confrontano i
-  modelli sul lavoro vero, non a sensazione.
-- Senza grafo ed event sourcing non si può fare: è il parallelismo per nodo,
-  più la rieseguibilità.
 
 **Schema**: ab-test
 
@@ -418,8 +344,8 @@ properties:
 
 **Slide**
 
-- Token: dal 56 al 93 % in meno
-- Tempo: dal 32 all'83 % in meno
+- Token: dal ~50 al 90 % in meno
+- Tempo: dal ~30 all'80 % in meno
 - Meno, con la complessità
 
 **Colonna**
@@ -433,6 +359,10 @@ properties:
 
 **Note**
 
+- Non un agente ma un modello 
+- Limite teorico
+- contro il mio workflow 
+- dai non ottimizzati
 - Le applicazioni di controllo, rifatte con beck e confrontate con il vecchio
   workflow: hello world costa il 7 % dei token, ping/pong fra il 31 e il 44 %.
   Un risparmio dal 56 al 93 %.
@@ -441,9 +371,6 @@ properties:
 - Il risparmio cala con la complessità, ma resta significativo.
 - I numeri sono onesti: contro il proprio workflow precedente, con i run
   falliti archiviati, corretti e rifatti da zero.
-- L'obiettivo: far rendere allo stesso modo anche i modelli più piccoli.
-  Alcuni run con unclebob e martin su Sonnet hanno prodotto programmi
-  funzionanti; Sonnet al posto di unclebob è il prossimo passo da misurare.
 
 **Fonti**: le misure sono dei run del 6 dicembre 2026, branch `write_model`
 (non ancora mergiato), `docs/benchmark.md`: hello 7,1 %; ping/pong 31,4 %,
