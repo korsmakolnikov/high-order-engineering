@@ -262,12 +262,16 @@ lang: it-IT
 - A/B testing
 - Auditability
 - Durability
-- Loopability
+- "Loopability"
 :::
 ::::::
 
 ::: notes
 - Non un agente ma un modello
+- "Loopability", fra virgolette perché la sto definendo ora: quanto di
+  un'applicazione può essere riscritto e corretto dall'applicazione stessa (il
+  double loop). Le parenti note: self-healing corregge l'errore, evolvability
+  misura quanto si cambia, ma a mano.
 - Pluggability: gli agenti di beck stanno dietro un driver, e si possono
   scambiare con qualsiasi altro agente.
 - Limite teorico
