@@ -17,7 +17,9 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+import zipfile
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
 BUILD = Path("build")
@@ -25,6 +27,7 @@ DECK = BUILD / "beck.pptx"
 REFERENCE = BUILD / "reference.pptx"
 LISTINGS = BUILD / "listings"
 DIAGRAMS = BUILD / "diagrams"
+SUBTITLES = BUILD / "subtitles.tsv"
 WIDTH = 3200  # pixels of every picture
 GOOGLE_FONTS = "https://github.com/google/fonts/raw/main/ofl"
 FONTS = {"Orbitron.ttf": "orbitron/Orbitron%5Bwght%5D.ttf",
@@ -71,6 +74,37 @@ def render(svg: Path, png: Path) -> None:
                  "or Inkscape, and put it on the PATH.")
 
 
+def subtitle_shape(line: str) -> str:
+    """A line under a section's title, as the cover's subtitle: Share Tech Mono, magenta, centred."""
+    return ('<p:sp><p:nvSpPr><p:cNvPr id="900" name="Subtitle"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'
+            '<p:spPr><a:xfrm><a:off x="685800" y="2700000"/><a:ext cx="7772400" cy="380000"/></a:xfrm>'
+            '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square"/>'
+            '<a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="it-IT" sz="1800"><a:solidFill>'
+            '<a:srgbClr val="FF2BD6"/></a:solidFill><a:latin typeface="Share Tech Mono"/></a:rPr>'
+            f"<a:t>{escape(line)}</a:t></a:r></a:p></p:txBody></p:sp>")
+
+
+def add_subtitles(deck: Path, table: Path) -> None:
+    """pandoc puts the text under a section's title on a slide of its own: the subtitles are added to the deck."""
+    rows = [line.split("\t", 1) for line in table.read_text("utf-8").splitlines() if line] if table.exists() else []
+    if not rows:
+        return
+    with zipfile.ZipFile(deck) as source:
+        parts = {item.filename: source.read(item.filename) for item in source.infolist()}
+    for name, data in parts.items():
+        if not re.fullmatch(r"ppt/slides/slide\d+\.xml", name):
+            continue
+        xml = data.decode("utf-8")
+        title = re.search(r'<p:ph type="title"\s*/>.*?<a:t>([^<]*)</a:t>', xml, re.S)
+        for heading, line in rows:
+            if title and title.group(1) == escape(heading):
+                xml = xml.replace("</p:spTree>", subtitle_shape(line) + "</p:spTree>", 1)
+        parts[name] = xml.encode("utf-8")
+    with zipfile.ZipFile(deck, "w", zipfile.ZIP_DEFLATED) as target:
+        for name, data in parts.items():
+            target.writestr(name, data)
+
+
 def deck() -> None:
     images = sorted(Path("images").glob("*"))
     slides = Path("slides.md")
@@ -95,10 +129,11 @@ def deck() -> None:
                 python("diagrams.py", "listing", text, svg)
         if stale(picture, svg):
             render(svg, picture)
-    if stale(DECK, slides, REFERENCE, *map(Path, pictures), *images):
+    if stale(DECK, slides, REFERENCE, SUBTITLES, *map(Path, pictures), *images):
         try:
             run(pandoc(), slides, "--from", "markdown", "--slide-level", "2", "--fail-if-warnings",
                 "--reference-doc", REFERENCE, "--output", DECK)
+            add_subtitles(DECK, SUBTITLES)
         except subprocess.CalledProcessError:
             DECK.unlink(missing_ok=True)
             raise

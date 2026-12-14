@@ -13,6 +13,7 @@ A slide of the menabò is a `## N.M Title` section with these parts, each openin
 * `**Figura**: name`, a diagram of diagrams.py under the lines, on the same slide;
 * `**Esempio**`, then a fenced block: its text drawn as a listing, on a slide of its own after this one.
 
+A part (`# Name`) may have a `**Sottotitolo**: line`, which build.py writes under its title (build/subtitles.tsv).
 The `## Titolo del talk` section gives the title (`**Slide**: title`) and the authors (`**Autori**`, one point each).
 Anything else (`**Da fare**`, `**Fonti**`) stays in the menabò. Each listing's text is written to LISTINGS_DIR as
 `<slug>.txt`, its language on the first line.
@@ -64,7 +65,7 @@ def slide(block: str, listings: Path) -> list[str]:
     return out
 
 
-def derive(menabo: str, listings: Path) -> str:
+def derive(menabo: str, listings: Path, subtitles: list[str]) -> str:
     front = re.search(r"^## Titolo del talk\n(.*?)(?=\n---|\n#)", menabo, re.S | re.M).group(1)  # type: ignore[union-attr]
     title = re.search(r"^\*\*Slide\*\*: (.*)", front, re.M).group(1)  # type: ignore[union-attr]
     authors = [f'  - "{author}"' for author in re.findall(r"^- (.*)", part(front, "Autori"), re.M)]
@@ -72,7 +73,9 @@ def derive(menabo: str, listings: Path) -> str:
     for block in re.split(r"\n(?=# |## )", menabo):
         block = re.sub(r"\n---\s*$", "", block.rstrip())
         if block.startswith("# ") and not block.startswith("# Menabò"):
-            out += ["# " + re.sub(r"^Parte \d+\. ", "", block.splitlines()[0][2:]), ""]
+            heading = re.sub(r"^Parte \d+\. ", "", block.splitlines()[0][2:])
+            out += ["# " + heading, ""]
+            subtitles += [f"{heading}\t{line}" for line in re.findall(r"^\*\*Sottotitolo\*\*: *(.+)$", block, re.M)]
         elif re.match(r"## \d+\.\d+ ", block):
             out += slide(block, listings)
     return "\n".join(out).rstrip() + "\n"
@@ -80,7 +83,11 @@ def derive(menabo: str, listings: Path) -> str:
 
 def main(menabo: str, slides: str, listings: str) -> None:
     Path(listings).mkdir(parents=True, exist_ok=True)
-    Path(slides).write_text(derive(Path(menabo).read_text(encoding="utf-8"), Path(listings)), encoding="utf-8", newline="\n")
+    subtitles: list[str] = []
+    Path(slides).write_text(derive(Path(menabo).read_text(encoding="utf-8"), Path(listings), subtitles), encoding="utf-8",
+                            newline="\n")
+    (Path(listings).parent / "subtitles.tsv").write_text("".join(line + "\n" for line in subtitles), encoding="utf-8",
+                                                         newline="\n")
 
 
 if __name__ == "__main__":
