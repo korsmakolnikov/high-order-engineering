@@ -18,6 +18,9 @@ E, se servono:
 * **Esempio**: un blocco di testo (YAML, ADL), disegnato in una slide a sé;
 * **Fonti**: da dove vengono i dati (non finisce nelle slide).
 
+Una parte (`# Nome`) può avere un **Sottotitolo**, una riga sotto il titolo del
+divisorio.
+
 Il titolo del talk ha anche gli **Autori**, uno per punto, che finiscono nella
 copertina.
 
@@ -490,3 +493,5 @@ precedenti: 14 % e 70 %).
 ---
 
 # Grazie
+
+**Sottotitolo**: github.com/korsmakolnikov/high-order-engineering
