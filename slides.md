@@ -24,17 +24,9 @@ lang: it-IT
 
 ## Elogio dell'ozio
 
-:::::: columns
-::: column
 - 9 donne incinte non fanno un figlio in un mese
-- Uncle Bob e l'ingiusta spartizione della ricchezza e del lavoro di Russell
 - Efficienza
 - Efficacia
-:::
-::: column
-![](images/russell-1954.jpg)
-:::
-::::::
 
 ::: notes
 - Bertrand Russell, "Elogio dell'ozio" (1932): già con la tecnica del suo tempo
@@ -48,7 +40,12 @@ lang: it-IT
   del quartiere
 :::
 
-# Un problema di ingegneria
+## Un team AI-focused
+
+- "La programmazione agentica è un problema ingegneristico"
+- Business focused teams
+- Team verticali
+- Strong engineering know how
 
 ## Disambiguiamo
 
@@ -106,7 +103,7 @@ lang: it-IT
 
 ## L'architettura come dato
 
-![](build/listings/example-2-4.png)
+![](build/listings/example-2-5.png)
 
 ::: notes
 - Le fitness function
@@ -119,7 +116,7 @@ lang: it-IT
 
 ## Il dominio come dato
 
-![](build/listings/example-2-5.png)
+![](build/listings/example-2-6.png)
 
 ::: notes
 - Invarianti e proprietà
@@ -155,6 +152,12 @@ lang: it-IT
 - Ottima qualità
 - Consistenza
 - Ma lento e costoso
+
+## Gli agenti sono bravi a costruire gli agenti
+
+- Hackathon
+- Loop Loop Loop
+- Shadowing/Progressive rollout
 
 ## Un approccio deterministico
 

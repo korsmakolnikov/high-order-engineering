@@ -339,7 +339,7 @@ def agent(d: Drawing) -> None:
     d.text(150, 260, "MCP", 56, INK["human"])
     d.shapes.append(f'<rect x="270" y="110" width="1290" height="300" rx="8" fill="{INK["llm"]}" fill-opacity="0.22" '
                     f'stroke="{INK["llm"]}" stroke-width="3" filter="url(#glow)"/>')
-    d.text(915, 260, "prompt", 56, INK["human"])
+    d.text(915, 260, "agent", 56, INK["human"])
 
 
 def minime_agents(d: Drawing) -> None:

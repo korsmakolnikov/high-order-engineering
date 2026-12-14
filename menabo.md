@@ -68,7 +68,6 @@ Chiude la bonus track.
 **Slide**
 
 - 9 donne incinte non fanno un figlio in un mese
-- Uncle Bob e l'ingiusta spartizione della ricchezza e del lavoro di Russell
 - Efficienza
 - Efficacia
 
@@ -84,13 +83,18 @@ Chiude la bonus track.
   distrae dal problema vero, che la mia macchina è una, più le altre centomila
   del quartiere
 
-**Foto**: images/russell-1954.jpg
-
 ---
 
-# Parte 2. Un problema di ingegneria
+## 2.1 Un team AI-focused
 
-## 2.1 Disambiguiamo
+**Slide**
+
+- "La programmazione agentica è un problema ingegneristico"
+- Business focused teams
+- Team verticali
+- Strong engineering know how
+
+## 2.2 Disambiguiamo
 
 **Note**
 
@@ -113,7 +117,7 @@ Chiude la bonus track.
 
 **Schema**: three-kinds
 
-## 2.2 Il TDD degli agenti
+## 2.3 Il TDD degli agenti
 
 **Slide**
 
@@ -131,7 +135,7 @@ Chiude la bonus track.
 
 **Schema**: tdd
 
-## 2.3 Il TDD, poi: audit e review
+## 2.4 Il TDD, poi: audit e review
 
 **Note**
 
@@ -144,7 +148,7 @@ Chiude la bonus track.
 
 **Schema**: tdd-review
 
-## 2.4 L'architettura come dato
+## 2.5 L'architettura come dato
 
 **Note**
 
@@ -169,7 +173,7 @@ ASSERT(CLASSES are only CONTAINED within COMPONENTS)
 ASSERT(actors has NO DEPENDENCY on cli)
 ```
 
-## 2.5 Il dominio come dato
+## 2.6 Il dominio come dato
 
 **Esempio**
 
@@ -222,11 +226,11 @@ properties:
   invarianti e le proprietà del dominio.
 - I DSL sono l'input per unclebob
 
-## 2.6 Minime
+## 2.7 Minime
 
 **Schema**: minime-agents
 
-## 2.7 Double loop learning sugli agenti
+## 2.8 Double loop learning sugli agenti
 
 **Note**
 
@@ -239,7 +243,7 @@ properties:
 
 **Schema**: double-loop
 
-## 2.8 Minime
+## 2.9 Minime
 
 **Slide**
 
@@ -248,7 +252,15 @@ properties:
 - Consistenza
 - Ma lento e costoso
 
-## 2.9 Un approccio deterministico
+## 2.10 Gli agenti sono bravi a costruire gli agenti
+
+**Slide**
+
+- Hackathon
+- Loop Loop Loop
+- Shadowing/Progressive rollout
+
+## 2.11 Un approccio deterministico
 
 **Slide**
 
@@ -260,7 +272,7 @@ properties:
 
 - hackathon
 
-## 2.10 CODE MODE: La mia versione
+## 2.12 CODE MODE: La mia versione
 
 **Schema**: deterministic-first
 
@@ -274,7 +286,7 @@ properties:
 - Se il report manca, un piccolo agente (Haiku) riassume l'output; nei pilot
   non è mai servito.
 
-## 2.11 JSON in, JSON out, agenti puri
+## 2.13 JSON in, JSON out, agenti puri
 
 **Note**
 
@@ -288,7 +300,7 @@ properties:
 
 **Schema**: json-in-out
 
-## 2.12 Il ciclo di vita di beck
+## 2.14 Il ciclo di vita di beck
 
 **Note**
 
@@ -309,11 +321,11 @@ properties:
 
 **Schema**: beck-lifecycle
 
-## 2.13 Un'iterazione di beck
+## 2.15 Un'iterazione di beck
 
 **Schema**: beck-flow
 
-## 2.14 Meno contesto, più parallelismo
+## 2.16 Meno contesto, più parallelismo
 
 **Note**
 
@@ -329,7 +341,7 @@ properties:
 
 **Schema**: architecture-units
 
-## 2.15 A/B test sugli agenti
+## 2.17 A/B test sugli agenti
 
 **Note**
 
@@ -338,7 +350,7 @@ properties:
 
 **Schema**: ab-test
 
-## 2.16 Non un grande LLM: un grande sistema
+## 2.18 Non un grande LLM: un grande sistema
 
 **Slide**
 
@@ -378,7 +390,7 @@ i 3 minuti) hello 17,2 %, ping/pong 52,5 %, 69,6 %, 60,6 % e 68,0 %. Paddles e
 alien-attack non sono ancora stati rifatti su questo branch (nei rerun
 precedenti: 14 % e 70 %).
 
-## 2.17 Strade diverse, stesse conclusioni
+## 2.19 Strade diverse, stesse conclusioni
 
 **Slide**
 
