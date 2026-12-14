@@ -254,6 +254,7 @@ lang: it-IT
 - Token: dal ~50 al 90 % in meno
 - Tempo: dal ~30 all'80 % in meno
 - Meno, con la complessità
+- Modularity
 :::
 ::: column
 - Replayability
@@ -267,6 +268,8 @@ lang: it-IT
 
 ::: notes
 - Non un agente ma un modello
+- Modularity: gli agenti di beck stanno dietro un driver, e si possono
+  scambiare con qualsiasi altro agente.
 - Limite teorico
 - contro il mio workflow
 - dati non ottimizzati
