@@ -197,6 +197,10 @@ lang: it-IT
 - zero tools
 :::
 
+## Un'iterazione di beck
+
+![](build/diagrams/beck-flow.png)
+
 ## Il ciclo di vita di beck
 
 ![](build/diagrams/beck-lifecycle.png)
@@ -217,10 +221,6 @@ lang: it-IT
 - L'unica proiezione è un grafo, scomposto in tabelle, da cui nasce l'input
   strutturato degli agenti: sempre JSON validato.
 :::
-
-## Un'iterazione di beck
-
-![](build/diagrams/beck-flow.png)
 
 ## Meno contesto, più parallelismo
 

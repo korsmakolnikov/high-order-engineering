@@ -303,7 +303,11 @@ properties:
 
 **Schema**: json-in-out
 
-## 2.14 Il ciclo di vita di beck
+## 2.14 Un'iterazione di beck
+
+**Schema**: beck-flow
+
+## 2.15 Il ciclo di vita di beck
 
 **Note**
 
@@ -323,10 +327,6 @@ properties:
   strutturato degli agenti: sempre JSON validato.
 
 **Schema**: beck-lifecycle
-
-## 2.15 Un'iterazione di beck
-
-**Schema**: beck-flow
 
 ## 2.16 Meno contesto, più parallelismo
 
